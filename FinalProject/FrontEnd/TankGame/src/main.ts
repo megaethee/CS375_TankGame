@@ -1,4 +1,4 @@
-import { Application, Assets, Sprite } from "pixi.js";
+import { Application, Assets, Sprite, Graphics, GraphicsContext } from "pixi.js";
 
 (async () => {
   // Create a new application
@@ -16,6 +16,13 @@ import { Application, Assets, Sprite } from "pixi.js";
   // Create a bunny Sprite
   const bunny = new Sprite(texture);
 
+  const historyObj = { x: 0, y: 0 };
+  let history = [];
+  let drawSize = 10;
+
+  const rectContext = new GraphicsContext().rect(0, 0, 10, 5).fill('red');
+  let rect = new Graphics(rectContext);
+
   // Center the sprite's anchor point
   bunny.anchor.set(0.5);
 
@@ -24,12 +31,28 @@ import { Application, Assets, Sprite } from "pixi.js";
 
   // Add the bunny to the stage
   app.stage.addChild(bunny);
+  app.stage.addChild(rect);
 
+  let mousePos = null;
+
+  app.stage.eventMode = 'static';
+  app.stage.hitArea = app.screen;
+  app.stage.on('mousemove', event => {
+    mousePos = mousePos || { x: 0, y: 0 };
+    mousePos.x = event.global.x;
+    mousePos.y = event.global.y;
+    rect.position.set(event.global.x, event.global.y);
+  });
+  
   // Listen for animate update
   app.ticker.add((time) => {
-    // Just for fun, let's rotate mr rabbit a little.
-    // * Delta is 1 if running at 100% performance *
-    // * Creates frame-independent transformation *
+    histObj = new historyObj;
+    histObj.x = mousePos.x;
+    histObj.y = mousePos.y;
+    
+    history.push(histObj);
+    console.log(history);
+
     bunny.rotation += 0.1 * time.deltaTime;
   });
 })();
