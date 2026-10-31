@@ -1,35 +1,54 @@
-import { Application, Assets, Sprite } from "pixi.js";
+import { Application, Graphics, Point } from "pixi.js";
 
-(async () => {
-  // Create a new application
+async function start() {
   const app = new Application();
-
-  // Initialize the application
   await app.init({ background: "#1110ab", resizeTo: window });
-
-  // Append the application canvas to the document body
   document.getElementById("pixi-container")!.appendChild(app.canvas);
 
-  // Load the bunny texture
-  const texture = await Assets.load("/assets/bunny.png");
+  const player = new Graphics().rect(0, 0, 40, 40).fill("green");
+  app.stage.addChild(player);
+  const movespeed = 2;
+  let moveX = 0;
+  let moveY = 0;
 
-  // Create a bunny Sprite
-  const bunny = new Sprite(texture);
+  window.addEventListener("keydown", (keypress) => {
+    if (["ArrowUp", "w", "W"].includes(keypress.key)) {
+      moveY = -1;
+    } else if (["ArrowDown", "s", "S"].includes(keypress.key)) {
+      moveY = 1;
+    }
+    if (["ArrowLeft", "a", "A"].includes(keypress.key)) {
+      moveX = -1;
+    } else if (["ArrowRight", "d", "D"].includes(keypress.key)) {
+      moveX = 1;
+    }
+  })
+  window.addEventListener("keyup", (keypress) => {
+    if ((["ArrowUp", "w", "W"].includes(keypress.key) && moveY === -1) || 
+      (["ArrowDown", "s", "S"].includes(keypress.key) && moveY === 1)) {
+      moveY = 0;
+    }
+    if ((["ArrowLeft", "a", "A"].includes(keypress.key) && moveX === -1) || 
+    (["ArrowRight", "d", "D"].includes(keypress.key) && moveX === 1)) {
+      moveX = 0;
+    }
+  })
 
-  // Center the sprite's anchor point
-  bunny.anchor.set(0.5);
-
-  // Move the sprite to the center of the screen
-  bunny.position.set(app.screen.width / 2, app.screen.height / 2);
-
-  // Add the bunny to the stage
-  app.stage.addChild(bunny);
-
-  // Listen for animate update
-  app.ticker.add((time) => {
-    // Just for fun, let's rotate mr rabbit a little.
-    // * Delta is 1 if running at 100% performance *
-    // * Creates frame-independent transformation *
-    bunny.rotation += 0.1 * time.deltaTime;
+  let bullets = [];
+  window.addEventListener("pointerdown", () => {
+    let newBullet = new Graphics().rect(player.position.x, player.position.y, 3, 3).fill("green");
+    bullets.push(newBullet);
+    app.stage.addChild(newBullet);
+    // let playerPos = new Point(player.position.x, player.position.y);
+    // let targetPos = new Point(0, 0);
+    console.log()
   });
-})();
+
+  app.ticker.add((time) => {
+    let speed = (moveX !== 0 && moveY !== 0) ? movespeed / 1.33 : movespeed;
+    player.position.set(player.position.x + (speed * moveX * time.deltaTime),
+      player.position.y + (speed * moveY * time.deltaTime));
+  });
+}
+
+start();
