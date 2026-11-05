@@ -9,16 +9,17 @@ export class Drawing {
     isMouseDown = false;
 
     loopPoints() {
-        for (let i=0; i<drawSize; i++) {
-            points.push(new Point(0, 0));
+        for (let i=0; i<this.drawSize; i++) {
+            this.points.push(new Point(0, 0));
         }
     }
     
-    initDrawing(app:Application) {
-        const initPoints = loopPoints();
+    initDrawing(app) {
+        this.loopPoints();
         const rect = new Graphics().rect(0, 0, 50, 25).fill('red'); 
         const rectTexture = app.renderer.generateTexture(rect);
 
+        let points = this.points;
         // What probably needs to be done here is for a new rope to be made on mouse down and destroyed on mouse up events. That's gonna suck, but will solve ghosting issues
         const drawRope = new MeshRope({
             texture: rectTexture,
@@ -33,31 +34,31 @@ export class Drawing {
         app.stage.eventMode = 'static';
         app.stage.hitArea = app.screen;
         app.stage.on('mousemove', event => { 
-        if (!isMouseDown) return; 
-        mousePos = mousePos || { x: 0, y: 0 };
-        mousePos.x = event.global.x;
-        mousePos.y = event.global.y; 
+        if (!this.isMouseDown) return; 
+        this.mousePos = this.mousePos || { x: 0, y: 0 };
+        this.mousePos.x = event.global.x;
+        this.mousePos.y = event.global.y; 
         });
         app.stage.on('mousedown', event => {
-        isMouseDown = true;
+        this.isMouseDown = true;
         });
         app.stage.on('mouseup', event => {
-        isMouseDown = false;
+        this.isMouseDown = false;
         });
     }
 
     tickerFunc() {
-        if (!mousePos) return;
+        if (!this.mousePos) return;
 
-        if (isMouseDown) {
-            if (history.length > drawSize)
-                history.pop();
-            history.unshift({x: mousePos.x, y: mousePos.y});
+        if (this.isMouseDown) {
+            if (this.history.length > this.drawSize)
+                this.history.pop();
+            this.history.unshift({x: this.mousePos.x, y: this.mousePos.y});
         
-            for (let i=0; i<drawSize; i++) {
-                if (history[i] === undefined) return;
-                points[i].x = history[i].x;
-                points[i].y = history[i].y;
+            for (let i=0; i<this.drawSize; i++) {
+                if (this.history[i] === undefined) return;
+                this.points[i].x = this.history[i].x;
+                this.points[i].y = this.history[i].y;
             }  
         }
     }
