@@ -1,4 +1,4 @@
-import { Application, Assets, Sprite, Graphics, GraphicsContext } from "pixi.js";
+import { Application, Assets, Sprite, Graphics, GraphicsContext, Texture, Mesh, MeshRope, Shader, Point } from "pixi.js";
 
 (async () => {
   // Create a new application
@@ -16,12 +16,23 @@ import { Application, Assets, Sprite, Graphics, GraphicsContext } from "pixi.js"
   // Create a bunny Sprite
   const bunny = new Sprite(texture);
 
-  const historyObj = { x: 0, y: 0 };
+  // Initializing coordinate history array and points array for meshRope
+  let drawSize = 100;
   let history = [];
-  let drawSize = 10;
+  let points = [];
+  for (let i=0; i<drawSize; i++) {
+    points.push(new Point(0, 0));
+  }  
 
-  const rectContext = new GraphicsContext().rect(0, 0, 10, 5).fill('red');
-  let rect = new Graphics(rectContext);
+  const rect = new Graphics().rect(0, 0, 50, 25).fill('red'); 
+  const rectTexture = app.renderer.generateTexture(rect);
+
+  // What probably needs to be done here is for a new rope to be made on mouse down and destroyed on mouse up events. That's gonna suck, but will solve ghosting issues
+  const drawRope = new MeshRope({
+    texture: rectTexture,
+    points,
+    textureScale: 0,
+  });
 
   // Center the sprite's anchor point
   bunny.anchor.set(0.5);
@@ -31,28 +42,41 @@ import { Application, Assets, Sprite, Graphics, GraphicsContext } from "pixi.js"
 
   // Add the bunny to the stage
   app.stage.addChild(bunny);
-  app.stage.addChild(rect);
+  app.stage.addChild(drawRope);
 
-  let mousePos = null;
+  let mousePos = null; 
+  let isMouseDown = false;
 
   app.stage.eventMode = 'static';
   app.stage.hitArea = app.screen;
-  app.stage.on('mousemove', event => {
+  app.stage.on('mousemove', event => { 
+    if (!isMouseDown) return; 
     mousePos = mousePos || { x: 0, y: 0 };
     mousePos.x = event.global.x;
-    mousePos.y = event.global.y;
-    rect.position.set(event.global.x, event.global.y);
+    mousePos.y = event.global.y; 
+  });
+  app.stage.on('mousedown', event => {
+    isMouseDown = true;
+  });
+  app.stage.on('mouseup', event => {
+    isMouseDown = false;
   });
   
   // Listen for animate update
-  app.ticker.add((time) => {
-    histObj = new historyObj;
-    histObj.x = mousePos.x;
-    histObj.y = mousePos.y;
-    
-    history.push(histObj);
-    console.log(history);
-
+  app.ticker.add((time) => { 
+    if (!mousePos) return;   
+   
+    if (isMouseDown) {
+      if (history.length > drawSize)
+        history.pop();
+      history.unshift({x: mousePos.x, y: mousePos.y});
+  
+      for (let i=0; i<drawSize; i++) {
+        if (history[i] === undefined) return;
+        points[i].x = history[i].x;
+        points[i].y = history[i].y;
+      }  
+    }
     bunny.rotation += 0.1 * time.deltaTime;
   });
 })();
