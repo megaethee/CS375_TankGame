@@ -1,0 +1,28 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title></title>
+</head>
+<body>
+
+<script src="/socket.io.js"></script>
+
+<button id="foo">Foo</button>
+
+<script>
+let socket = io();
+
+let button = document.getElementById("foo");
+button.addEventListener("click", () => {
+  socket.emit("foo", "bar");
+});
+
+socket.on("baz", (data) => {
+  console.log(data);
+});
+</script>
+
+</body>
+</html>
