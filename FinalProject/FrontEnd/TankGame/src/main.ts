@@ -1,11 +1,13 @@
-import { Application, Graphics, Point } from "pixi.js";
+import { Application, Graphics } from "pixi.js";
 
 async function start() {
   const app = new Application();
   await app.init({ background: "#1110ab", resizeTo: window });
   document.getElementById("pixi-container")!.appendChild(app.canvas);
 
-  const player = new Graphics().rect(0, 0, 40, 40).fill("green");
+  const playerSize = 40;
+  const player = new Graphics().rect(0, 0, playerSize, playerSize).fill("green");
+  player.pivot.set(playerSize / 2, playerSize / 2);
   app.stage.addChild(player);
   const movespeed = 2;
   let moveX = 0;
@@ -34,13 +36,28 @@ async function start() {
     }
   })
 
-  let bullets = [];
+  app.stage.eventMode = 'static';
+  app.stage.hitArea = app.screen;
+  let mousePos = {x: 0, y: 0};
+  app.stage.on('mousemove', event => {
+    mousePos = mousePos || { x: 0, y: 0 };
+    mousePos.x = event.global.x;
+    mousePos.y = event.global.y; 
+  });
+
+  let bullets = []; //make sure to handle culling bullets when offscreen
   window.addEventListener("pointerdown", () => {
-    let newBullet = new Graphics().rect(player.position.x, player.position.y, 3, 3).fill("green");
+    const bulletSize = 8;
+    let newBullet = new Graphics().rect(player.position.x, player.position.y, bulletSize, bulletSize).fill("green");
+    newBullet.pivot.set(bulletSize / 2, bulletSize / 2);
+    let playerPos = [player.position.x, player.position.y];
+    // let targetPos = [];
+    // get difference of points to find direction vector
+    // find angle of that vector
+    // find point on the circle given angle and radius movespeed
+    // translate bullet based on some multiple x and y of that point
     bullets.push(newBullet);
     app.stage.addChild(newBullet);
-    // let playerPos = new Point(player.position.x, player.position.y);
-    // let targetPos = new Point(0, 0);
     console.log()
   });
 
