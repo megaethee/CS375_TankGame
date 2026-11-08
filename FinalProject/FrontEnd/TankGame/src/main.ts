@@ -39,32 +39,43 @@ async function start() {
   app.stage.eventMode = 'static';
   app.stage.hitArea = app.screen;
   let mousePos = {x: 0, y: 0};
-  app.stage.on('mousemove', event => {
-    mousePos = mousePos || { x: 0, y: 0 };
+  app.stage.on('mousedown', event => {
     mousePos.x = event.global.x;
-    mousePos.y = event.global.y; 
+    mousePos.y = event.global.y;
   });
 
-  let bullets = []; //make sure to handle culling bullets when offscreen
+  let bullets: any[] = [];
+  let bulletsOffs: any[] = [];
+  let bulletSpeed = 5;
   window.addEventListener("pointerdown", () => {
     const bulletSize = 8;
     let newBullet = new Graphics().rect(player.position.x, player.position.y, bulletSize, bulletSize).fill("green");
     newBullet.pivot.set(bulletSize / 2, bulletSize / 2);
-    let playerPos = [player.position.x, player.position.y];
-    // let targetPos = [];
-    // get difference of points to find direction vector
-    // find angle of that vector
-    // find point on the circle given angle and radius movespeed
-    // translate bullet based on some multiple x and y of that point
+    let dirVect = {x: mousePos.x - player.position.x, y: mousePos.y - player.position.y};
+    let angle = Math.atan(dirVect.x / dirVect.y);
+    let offset = {x: bulletSpeed * Math.sin(angle), y: bulletSpeed * Math.cos(angle)};
     bullets.push(newBullet);
+    bulletsOffs.push(offset);
     app.stage.addChild(newBullet);
-    console.log()
+    console.log(player.position, mousePos, dirVect);
   });
 
   app.ticker.add((time) => {
     let speed = (moveX !== 0 && moveY !== 0) ? movespeed / 1.33 : movespeed;
     player.position.set(player.position.x + (speed * moveX * time.deltaTime),
       player.position.y + (speed * moveY * time.deltaTime));
+    for (let i = 0; i < bullets.length; i++) {
+      bullets[i].position.x += bulletsOffs[i].x;
+      bullets[i].position.y += bulletsOffs[i].y;
+      if (bullets[i].position.x >= app.screen.width ||
+        bullets[i].position.x <= 0 ||
+        bullets[i].position.y >= app.screen.height ||
+        bullets[i].position.y <= 0) {
+        app.stage.removeChild(bullets[i]);
+        bulletsOffs.splice(i, 1);
+        bullets.splice(i, 1);
+      }
+    }
   });
 }
 
