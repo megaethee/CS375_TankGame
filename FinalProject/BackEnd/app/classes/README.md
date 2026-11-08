@@ -1,18 +1,25 @@
 # Things I know we gotta represent for this to work
 
+* MovableObjects
+
 * Bullets fired by player
+    * position
+    * speed
+    * damage
 
 * The player
     * Their socket connection id.
     * PlayerConfig - static/semi static information about the player
         * Speed
         * maxHealth
-        
+
     * PlayerData - Information about the player themselves
         * inventory
         * score
         * kills
         * deaths
+    * inputs - just the button they have pressed for now
+    * shooting or not
 
     * Things to identify them (name, color)
     * Their current position
