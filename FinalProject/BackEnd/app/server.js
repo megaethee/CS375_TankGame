@@ -20,6 +20,9 @@ let host = "localhost";
 let port = 3000;
 
 // each room for client connections represents a possibly running game in this server variable.
+// each key in games is a 5-letter game id representing a room channel for socket connections.
+// each value is another json object wherein each key is a player name and value is whatever
+// state variable we need for that specific player.
 let games = {};
 // [code]: {state}
 const gameSettings = {
@@ -34,21 +37,6 @@ const gameSettings = {
 // #TODO: how do we want the map to look when people begin a game?
 // #TODO: identify spawn points on the map for people to start at.
 // can just be a constant list of map coordinates kept per each part of the map
-
-// All the items the server should know about
-// I imagine key in all of these will be some type of player id or socket id.
-let players = {};
-let bullets = {};
-let drawings = {};
-// initGame();
-
-
-
-function initGameBoard() {
-    // anything we need to get started
-    // if we wanted to put items on the map at the start, this is where to do it.
-
-}
 
 
 function makeid(length) {
@@ -82,35 +70,42 @@ app.post("/game", (req, res) => {
             break;
         }
     }
-    games[gameCode] = {};
+    games[gameCode] = {
+        players: {},
+        bullets: {},
+    };
     return res.json({ gameCode });
 });
 
 io.on("connection", (socket) => {
     // connection event w/ client.
     console.log(socket.id, socket.handshake);
-    let playerConfig = PlayerConfig(settings)
     let urlParts = socket.handshake.headers.referer.split("/")
     let gameCode = urlParts[urlParts.length - 1];
     console.log(gameCode)
     // socket.join room being created - https://socket.io/docs/v4/rooms/
     socket.join(gameCode);
-    const spawnX = Math.random() * gameSettings.worldWidth;
-    const spawnY = Math.random() * gameSettings.worldHeight;
-    // const playerName = `player`
+    // random starting positions for now
+    let spawnX = Math.random() * gameSettings.worldWidth;
+    let spawnY = Math.random() * gameSettings.worldHeight;
+    // const playerName = `player_${socket.id}`
+    let playerId = makeid(4)
+    let playerName = `player_${playerId}_${Date.now()}`
 
-    const player = new Player(
+    let player = new Player(
         socket.id,
-        new PlayerConfig(gameSettings),
+        // new PlayerConfig(gameSettings), // will reintroeduce once we have enough complexity
+        gameSettings,
+        playerName,
         new PlayerData(`${socket.id}`),
         spawnX,
         spawnY
     );
-    players[socket.id] = player;
+    games[gameCode].players[playerName] = player;
 
-    socket.on("shoot", () => {
+    socket.on("shoot", (playerObj) => {
         // shoot button has been pressed
-        const bullet = new Bullet(makeid(5), socket.id)
+        let bullet = new Bullet(makeid(5), socket.id)
     } )
 
 
@@ -137,6 +132,11 @@ io.on("connection", (socket) => {
 
     socket.on("disconnect", () => {
         // socket.rooms.size === 0
+        delete games[gameCode].players[playerName];
+        io.to(gameCode).emit(
+            "playerDisconnected",
+        socket.id
+    );
     });
 
 });
