@@ -1,16 +1,17 @@
-class Bullet {
-  constructor(settings) {
+const MovableObject = require("./MovableObject");
+
+class Bullet extends MovableObject{
+  constructor(id, ownerId, x, y, direction) {
+    super(
+        id,
+        x, 
+        y, // random pos: Math.floor(Math.random() * settings.worldWidth);
+        direction
+     )
     this.color = this.getRandomColor();
-    this.locX = Math.floor(Math.random() * settings.worldWidth);
-    this.locY = Math.floor(Math.random() * settings.worldHeight);
-    this.radius = settings.defaultGenericOrbSize;
+    this.ownerId = ownerId;
   }
-  getRandomColor() {
-    const r = Math.floor(Math.random() * 200) + 50;
-    const g = Math.floor(Math.random() * 200) + 50;
-    const b = Math.floor(Math.random() * 200) + 50;
-    return `rgb(${r},${g},${b})`;
-  }
+ 
 }
 
-module.exports = Orb;
+module.exports = Bullet;
