@@ -1,5 +1,5 @@
 class PlayerConfig {
-    // Player config related to their interactions (i.e. speed/movement, zoom, etc...)
+  //semi static 
   constructor(settings) {
     // default pos is going to be (0, 0)
     // vector representing speed

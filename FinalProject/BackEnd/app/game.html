@@ -16,9 +16,11 @@ let socket = io();
 
 let button = document.getElementById("foo");
 button.addEventListener("click", () => {
+  // send foo event to the server with data "bar"
   socket.emit("foo", "bar");
 });
 
+// baz event received from server with data "qux"
 socket.on("baz", (data) => {
   console.log(data);
 });
