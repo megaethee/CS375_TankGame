@@ -1,4 +1,4 @@
-import { Application, Graphics } from "pixi.js";
+import { Application, Graphics, Point } from "pixi.js";
 
 async function start() {
   const app = new Application();
@@ -47,30 +47,35 @@ async function start() {
   let bullets: any[] = [];
   let bulletsOffs: any[] = [];
   let bulletSpeed = 5;
+  const bulletSize = 8;
+  let bulletCooldown = false;
   window.addEventListener("pointerdown", () => {
-    const bulletSize = 8;
+    if (bulletCooldown !== false) return;
     let newBullet = new Graphics().rect(player.position.x, player.position.y, bulletSize, bulletSize).fill("green");
     newBullet.pivot.set(bulletSize / 2, bulletSize / 2);
     let dirVect = {x: mousePos.x - player.position.x, y: mousePos.y - player.position.y};
-    let angle = Math.atan(dirVect.x / dirVect.y);
+    let angle = Math.atan2(dirVect.x, dirVect.y);
     let offset = {x: bulletSpeed * Math.sin(angle), y: bulletSpeed * Math.cos(angle)};
     bullets.push(newBullet);
-    bulletsOffs.push(offset);
+    bulletsOffs.push([offset, [player.position.x, player.position.y]]);
     app.stage.addChild(newBullet);
-    console.log(player.position, mousePos, dirVect);
+    bulletCooldown = true;
+    window.setTimeout((() => {bulletCooldown = false;}), 400);
   });
 
   app.ticker.add((time) => {
     let speed = (moveX !== 0 && moveY !== 0) ? movespeed / 1.33 : movespeed;
     player.position.set(player.position.x + (speed * moveX * time.deltaTime),
       player.position.y + (speed * moveY * time.deltaTime));
-    for (let i = 0; i < bullets.length; i++) {
-      bullets[i].position.x += bulletsOffs[i].x;
-      bullets[i].position.y += bulletsOffs[i].y;
-      if (bullets[i].position.x >= app.screen.width ||
-        bullets[i].position.x <= 0 ||
-        bullets[i].position.y >= app.screen.height ||
-        bullets[i].position.y <= 0) {
+      for (let i = 0; i < bullets.length; i++) {
+      bullets[i].position.x += bulletsOffs[i][0].x;
+      bullets[i].position.y += bulletsOffs[i][0].y;
+      let globalPos = [bullets[i].position.x + bulletsOffs[i][1][0], bullets[i].position.y + bulletsOffs[i][1][1]];
+      if (globalPos[0] >= app.screen.width ||
+        globalPos[0] <= 0 ||
+        globalPos[1] >= app.screen.height ||
+        globalPos[1] <= 0
+      ) {
         app.stage.removeChild(bullets[i]);
         bulletsOffs.splice(i, 1);
         bullets.splice(i, 1);
