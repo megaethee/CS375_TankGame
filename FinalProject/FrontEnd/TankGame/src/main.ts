@@ -6,7 +6,7 @@ import { Drawing } from "./drawing.ts";
   const app = new Application();
 
   // Initialize the application
-  await app.init({ background: "#1110ab", resizeTo: window });
+  await app.init({ background: "#f3f3f3", resizeTo: window });
 
   // Append the application canvas to the document body
   document.getElementById("pixi-container")!.appendChild(app.canvas);
@@ -22,12 +22,13 @@ import { Drawing } from "./drawing.ts";
 
   // Move the sprite to the center of the screen
   bunny.position.set(app.screen.width / 2, app.screen.height / 2);
-
+ 
   // Add the bunny to the stage
   app.stage.addChild(bunny); 
 
   const draw = new Drawing();
   draw.initDrawing(app);
+  draw.grab(app);
   
   // Listen for animate update
   app.ticker.add((time) => { 

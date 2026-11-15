@@ -3,10 +3,13 @@ import { Application, Assets, Sprite, Graphics, Texture, Mesh, MeshRope, Shader,
 export class Drawing {
     // Initializing coordinate history array and points array for meshRope
     drawSize = 300;
-    history = []; 
+    history = [];  
     points = [];
     mousePos = null; 
     isMouseDown = false; 
+    d = 0;
+    colors = ['red', 'green', 'blue', 'purple'];
+    dragTarget = null;  
 
     loopPoints(pointS) { 
         for (let i=0; i<this.drawSize; i++) { 
@@ -15,45 +18,91 @@ export class Drawing {
         } 
     }
     
-    initDrawing(app) {        
-        this.loopPoints(this.points);
-        
-        const redRect = new Graphics().rect(0, 0, 50, 25).fill('red'); 
-        const redTexture = app.renderer.generateTexture(redRect);
-         
-        // What probably needs to be done here is for a new rope to be made on mouse down and destroyed on mouse up events. That's gonna suck, but will solve ghosting issues 
-        const redRope = new MeshRope({
-            texture: redTexture,
-            points: this.points,
-            textureScale: 1,
-        });
-     
-        app.stage.addChild(redRope);
-        
+    initDrawing(app) {    
+        let ropes = [];  
+        // This initializes all new mesh ropes which are on standby for drawing; in effect, there can be as many ropes as there are colors in the colors array
+        for (let i=0; i<this.colors.length; i++) {
+            this.points.push([]);
+            this.loopPoints(this.points[i]);
+            ropes.push(this.createRope(i, app));
+            app.stage.addChild(ropes[i]);
+        } 
+               
         // Mouse events  
         app.stage.eventMode = 'static';
         app.stage.hitArea = app.screen;
         app.stage.on('mousemove', event => {  
             this.mousePos = this.mousePos || { x: 0, y: 0 };
             this.mousePos.x = event.global.x;
-            this.mousePos.y = event.global.y;  
+            this.mousePos.y = event.global.y;   
         });
         app.stage.on('mousedown', event => {    
+            if (this.d > this.points.length-1) this.d = 0; 
+            console.log(this.d);
+            // This right here is what allows the seperation of the mesh ropes
             this.history = [];
             for (let i=this.drawSize-1; i>=0; i--) {
-                this.points[i].x = this.mousePos.x;
-                this.points[i].y = this.mousePos.y;
+                this.points[this.d][i].x = this.mousePos.x;
+                this.points[this.d][i].y = this.mousePos.y;
             }
             this.isMouseDown = true;  
         });
-        app.stage.on('mouseup', event => {   
+        app.stage.on('mouseup', event => {    
             this.isMouseDown = false; 
+            this.d++;
         });
+    } 
+
+    createRope(i, app) { 
+        const rect = new Graphics().rect(0, 0, 50, 25).fill(this.colors[i]); 
+        const rectTexture = app.renderer.generateTexture(rect);
+
+        const rope = new MeshRope({
+            texture: rectTexture,
+            points: this.points[i],
+            textureScale: 1,
+        });
+
+        return rope;
+    }
+
+    grab(app) {
+    // --------------------- Testing dragging
+        const circle = new Graphics().circle(0, 0, 30).fill('red');
+        const circleTex = app.renderer.generateTexture(circle);
+        const grab = new Sprite(circleTex);
+        let dragTarget = null;
+        grab.anchor.set(0.5);
+        grab.eventMode = 'static';
+        grab.cursor = 'pointer'; 
+        grab.on('mousedown', onGrabStart, grab);
+        app.stage.addChild(grab);
+
+        app.stage.on('mouseup', onGrabEnd);
+        function onGrabMove(event)
+        {
+            if (dragTarget) {
+            dragTarget.parent.toLocal(event.global, null, dragTarget.position);
+            }
+        }
+        function onGrabStart()
+        {
+            dragTarget = this;
+            app.stage.on('mousemove', onGrabMove);
+        }
+        function onGrabEnd()
+        {
+            if (dragTarget) {
+            app.stage.off('mousemove', onGrabMove);
+            dragTarget = null;
+            }
+        }
+    // ------------------- End Testing Dragging
     }
 
     tickerFunc() {
         if (!this.mousePos) return;
-        
+         
         if (this.isMouseDown) {
             if (this.history.length > this.drawSize)
                 this.history.pop();
@@ -62,9 +111,9 @@ export class Drawing {
             console.log("Doing ticker func");
             for (let i=0; i<this.drawSize; i++) {
                 if (this.history[i] === undefined) return;  
-                this.points[i].x = this.history[i].x;
-                this.points[i].y = this.history[i].y;
+                this.points[this.d][i].x = this.history[i].x;
+                this.points[this.d][i].y = this.history[i].y;
             }           
-        }
+        } 
     }
 }
