@@ -1,16 +1,5 @@
 import { Application, Graphics } from "pixi.js";
 
-function collisionCheck(playerPos: any, projectedPos: any, playerSize: number, targetPos: any, targetWidth: number, targetHeight: number) {
-  console.log(playerPos, projectedPos, targetPos);
-  if ((Math.abs(playerPos.x - targetPos.x) <= playerSize + targetWidth &&
-    Math.abs(playerPos.y - targetPos.y) <= playerSize + targetHeight) ||
-    (Math.abs(projectedPos.x - targetPos.x) <= playerSize + targetWidth &&
-    Math.abs(projectedPos.y - targetPos.y) <= playerSize + targetHeight)) {
-    return true;
-  }
-  return false;
-}
-
 async function start() {
   const app = new Application();
   await app.init({ background: "#1110ab", resizeTo: window });
@@ -18,7 +7,7 @@ async function start() {
 
   const playerSize = 40;
   const player = new Graphics().rect(0, 0, playerSize, playerSize).fill("green");
-  player.position.set(50, 50);
+  player.position.set(300, 200);
   player.pivot.set(playerSize / 2, playerSize / 2);
   app.stage.addChild(player);
   const movespeed = 2;
@@ -28,8 +17,8 @@ async function start() {
   const wallSize = 20;
   const topwall = new Graphics().rect(300, wallSize / 2, 600, wallSize).fill("black");
   const leftwall = new Graphics().rect(wallSize / 2, 200, wallSize, 400).fill("black");
-  const rightwall = new Graphics().rect(600, 200, wallSize, 400).fill("black");
-  const bottomwall = new Graphics().rect(300, 400, 600, wallSize).fill("black");
+  const rightwall = new Graphics().rect(600 - wallSize / 2, 200, wallSize, 400).fill("black");
+  const bottomwall = new Graphics().rect(300, 400 - wallSize / 2, 600, wallSize).fill("black");
   let walls = [topwall, leftwall, rightwall, bottomwall];
   for (let wall of walls) {
     wall.pivot.set(wall.width / 2, wall.height / 2);
@@ -88,23 +77,18 @@ async function start() {
 
   app.ticker.add((time) => {
     let speed = (moveX !== 0 && moveY !== 0) ? movespeed / 1.33 : movespeed;
-    
-    let canMove = true;
-    let projectedPos = [player.position.x + (speed * moveX * time.deltaTime),
-      player.position.y + (speed * moveY * time.deltaTime)];
-    let foobar = false;
+
+    let projectedPos = {x: player.position.x + (speed * moveX * time.deltaTime),
+      y: player.position.y + (speed * moveY * time.deltaTime)};
     for (let wall of walls) {
-      if (foobar == true) {
-        if (collisionCheck(player.position, projectedPos, playerSize, 
-          wall.position, wall.width, wall.height)) {
-          canMove = false;
-        }
+      if (Math.abs(projectedPos.x - wall.position.x) <= playerSize / 2 + wall.width) {
+        projectedPos.x = player.position.x;
       }
-      foobar = true;
+      if (Math.abs(projectedPos.y - wall.position.y) <= playerSize / 2 + wall.height) {
+        projectedPos.y = player.position.y;
+      }
     }
-    if (canMove) {
-      player.position.set(projectedPos[0], projectedPos[1]);
-    }
+    player.position.set(projectedPos.x, projectedPos.y);
 
     for (let i = 0; i < bullets.length; i++) {
       bullets[i].position.x += bulletsOffs[i][0].x;
