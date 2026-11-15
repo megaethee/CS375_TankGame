@@ -7,25 +7,16 @@ const { createServer } = require("node:http");
 const { Server } = require("socket.io");
 
 const app = express();
-<<<<<<< HEAD
 // set up public client folder
-=======
->>>>>>> 0746fe3d859b9efa938eac9de42ecc70566058ca
 app.use(express.static("public"));
 const server = createServer(app);
 const io = new Server(server);
 const path = require('path');
 const Player = require("./classes/Player");
-<<<<<<< HEAD
 // const PlayerConfig = require("./classes/PlayerConfig");
 // const PlayerData = require("./classes/PlayerData");
 const Bullet = require("./classes/Bullet");
 const { makeid } = require("./utils.js")
-=======
-const PlayerConfig = require("./classes/PlayerConfig");
-const PlayerData = require("./classes/PlayerData");
-const Bullet = require("./classes/Bullet");
->>>>>>> 0746fe3d859b9efa938eac9de42ecc70566058ca
 
 let host = "localhost";
 let port = 3000;
@@ -35,7 +26,6 @@ let port = 3000;
 // each value is another json object wherein each key is a player name and value is whatever
 // state variable we need for that specific player.
 let games = {};
-<<<<<<< HEAD
 let sessions = {};
 let serverPlayers = {};
 /*
@@ -45,9 +35,7 @@ let serverPlayers = {};
             bullets: {},
         }; 
 */
-=======
 // [code]: {state}
->>>>>>> 0746fe3d859b9efa938eac9de42ecc70566058ca
 const gameSettings = {
   defaultSpeed: 3,
   defaultSize: 6,
@@ -91,33 +79,21 @@ app.post("/game", (req, res) => {
 io.on("connection", (socket) => {
     // connection event w/ client.
     console.log(socket.id, socket.handshake);
-<<<<<<< HEAD
     let urlParts = socket.handshake.headers.referer.split("/");
     let gameCode = urlParts[urlParts.length - 1];
     console.log(gameCode);
-=======
-    let urlParts = socket.handshake.headers.referer.split("/")
-    let gameCode = urlParts[urlParts.length - 1];
-    console.log(gameCode)
->>>>>>> 0746fe3d859b9efa938eac9de42ecc70566058ca
     // socket.join room being created - https://socket.io/docs/v4/rooms/
     socket.join(gameCode);
     // random starting positions for now
     let spawnX = Math.random() * gameSettings.worldWidth;
     let spawnY = Math.random() * gameSettings.worldHeight;
     // const playerName = `player_${socket.id}`
-<<<<<<< HEAD
     
-=======
-    let playerId = makeid(4)
-    let playerName = `player_${playerId}_${Date.now()}`
->>>>>>> 0746fe3d859b9efa938eac9de42ecc70566058ca
 
     let player = new Player(
         socket.id,
         // new PlayerConfig(gameSettings), // will reintroeduce once we have enough complexity
         gameSettings,
-<<<<<<< HEAD
         // new PlayerData(playerName),
         spawnX,
         spawnY
@@ -127,14 +103,6 @@ io.on("connection", (socket) => {
     allPlayers.push(player);
     console.log("Games");
     console.log(games);
-=======
-        playerName,
-        new PlayerData(`${socket.id}`),
-        spawnX,
-        spawnY
-    );
-    games[gameCode].players[playerName] = player;
->>>>>>> 0746fe3d859b9efa938eac9de42ecc70566058ca
 
     socket.on("shoot", (playerObj) => {
         // shoot button has been pressed
@@ -142,28 +110,16 @@ io.on("connection", (socket) => {
     } )
 
 
-<<<<<<< HEAD
     /*socket.on("initGame", (playerObj) => {
-=======
-    socket.on("initGame", (playerObj) => {
->>>>>>> 0746fe3d859b9efa938eac9de42ecc70566058ca
         // const playerName = playerObj.playerName;
         // const playerConfig = new PlayerConfig(gameSettings);
         // const playerData = new PlayerData(playerName, gameSettings);
         // player = new Player(socket.id, playerConfig, playerData);
         // players.push({ playerData })
-<<<<<<< HEAD
     })*/
 
     // example custom event foo taking data from client
    socket.on("foo", (data) => {
-=======
-    })
-    socket.on("tick")
-
-    // example custom event foo taking data from client
-    socket.on("foo", (data) => {
->>>>>>> 0746fe3d859b9efa938eac9de42ecc70566058ca
         console.log(data);
         // socket.emit("baz", "qux");
         io.to(gameCode).emit("baz", "qux")
@@ -171,7 +127,6 @@ io.on("connection", (socket) => {
     
     socket.on("disconnecting", () => {
         // socket.rooms.size !== 0 but someone is leaving
-<<<<<<< HEAD
         console.log("disconnecting event");
         console.log(socket.rooms); // the Set contains at least the socket ID
         console.log(player);
@@ -190,18 +145,6 @@ io.on("connection", (socket) => {
         );
         console.log("Games now:")
         console.log(games);
-=======
-        console.log(socket.rooms); // the Set contains at least the socket ID
-    });
-
-    socket.on("disconnect", () => {
-        // socket.rooms.size === 0
-        delete games[gameCode].players[playerName];
-        io.to(gameCode).emit(
-            "playerDisconnected",
-        socket.id
-    );
->>>>>>> 0746fe3d859b9efa938eac9de42ecc70566058ca
     });
 
 });
