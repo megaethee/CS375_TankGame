@@ -13,9 +13,21 @@ class MovableObject {
     this.speed = speed;
   }
 
-  movePosition(dt) {
+  
+
+  updatePosition(dt) {
     this.x += dt * this.speed * Math.sin(this.direction);
     this.y -= dt * this.speed * Math.cos(this.direction);
+  }
+
+  distanceTo(object) {
+    const dx = this.x - object.x;
+    const dy = this.y - object.y;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  setDirection(dir) {
+    this.direction = dir;
   }
   // likely not keeping this. Provides another unique field to test with.
   getRandomColor() {

@@ -16,6 +16,31 @@ module.exports = class Game {
         // this.lastUpdateTime = Date.now();
         this.running = false; // active game running
     }
+    handleInput(socket, dir) {
+        if (this.players[socket.id]) {
+        this.players[socket.id].setDirection(dir);
+        }
+    }
+
+    update() {
+        // Calculate time elapsed
+        const now = Date.now();
+        const dt = (now - this.lastUpdateTime) / 1000;
+        this.lastUpdateTime = now;
+        for (const player of Object.values(this.players)) {
+            player.updatePosition(dt);
+        }
+
+        for (const bullet of this.bullets) {
+            // should bullet be destroyed?
+            bullet.update(dt);
+        }
+
+        // todo
+        // - handle collisions
+        //  - if a bullet has hit, drop the recipient's hp and increase score of person firing
+        // - check if anyone has died.
+    }
 
     addPlayer(player) {
         this.players[player.socketId] = player;

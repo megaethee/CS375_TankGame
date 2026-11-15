@@ -13,8 +13,8 @@ module.exports = class Player extends MovableObject{
         playerName,
         x,
         y,
-        0,
-        settings.defaultSpeed
+        Math.random() * 2 * Math.PI, // random dir
+        settings.defaultSpeed,
     )
 
     this.socketId = socketId;
@@ -27,6 +27,22 @@ module.exports = class Player extends MovableObject{
       turnLeft: false,
       turnRight: false,
       firing: false
+    };
+  }
+  updatePosition(dt) {
+    super(this.updatePosition(dt));
+    // Update score
+    // this.score += dt * Constants.SCORE_PER_SECOND;
+
+    // Make sure the player stays in bounds
+    this.x = Math.max(0, Math.min(Constants.MAP_SIZE, this.x));
+    this.y = Math.max(0, Math.min(Constants.MAP_SIZE, this.y));
+  }
+  serializeForUpdate() {
+    return {
+      ...(super.serializeForUpdate()),
+      direction: this.direction,
+      // hp: this.hp,
     };
   }
 };
