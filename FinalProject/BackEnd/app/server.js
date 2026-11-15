@@ -16,7 +16,8 @@ const Player = require("./classes/Player");
 // const PlayerConfig = require("./classes/PlayerConfig");
 // const PlayerData = require("./classes/PlayerData");
 const Bullet = require("./classes/Bullet");
-const { makeid } = require("./utils.js")
+const Game  = require("./classes/Game.js");
+const { makeid } = require("./utils.js");
 
 let host = "localhost";
 let port = 3000;
@@ -28,14 +29,7 @@ let port = 3000;
 let games = {};
 let sessions = {};
 let serverPlayers = {};
-/*
-    games keys so far:
-    games[gameCode] = {
-            players: {},
-            bullets: {},
-        }; 
-*/
-// [code]: {state}
+
 const gameSettings = {
   defaultSpeed: 3,
   defaultSize: 6,
@@ -43,11 +37,6 @@ const gameSettings = {
   worldWidth: 5000,
   worldHeight: 5000,
 };
-
-// #TODO: what is the default state info right when we start the game?
-// #TODO: how do we want the map to look when people begin a game?
-// #TODO: identify spawn points on the map for people to start at.
-// can just be a constant list of map coordinates kept per each part of the map
 
 
 
@@ -61,18 +50,12 @@ app.get("/", (req, res) => {
 })
 
 app.post("/game", (req, res) => {
-    // write a new game to server with a gameCode
-    let gameCode = null;
-    while (true) {
-        gameCode = makeid(4);
-        if (!games.hasOwnProperty(gameCode)) {
-            break;
-        }
-    }
-    games[gameCode] = {
-        players: {},
-        bullets: {},
-    };
+    // write a new game to server. retrieve id as resp data to give to client
+    let newGame = new Game();
+    games[newGame.id] = newGame;
+
+    let gameCode = newGame.id;
+    
     return res.json({ gameCode });
 });
 
@@ -81,26 +64,16 @@ io.on("connection", (socket) => {
     console.log(socket.id, socket.handshake);
     let urlParts = socket.handshake.headers.referer.split("/");
     let gameCode = urlParts[urlParts.length - 1];
-    console.log(gameCode);
+    console.log(`Connecting client ${socket.id} to game ${gameCode}`);
     // socket.join room being created - https://socket.io/docs/v4/rooms/
     socket.join(gameCode);
-    // random starting positions for now
-    let spawnX = Math.random() * gameSettings.worldWidth;
-    let spawnY = Math.random() * gameSettings.worldHeight;
-    // const playerName = `player_${socket.id}`
-    
-
-    let player = new Player(
+    games[gameCode].addPlayer(new Player(
         socket.id,
-        // new PlayerConfig(gameSettings), // will reintroeduce once we have enough complexity
         gameSettings,
-        // new PlayerData(playerName),
-        spawnX,
-        spawnY
-    );
-    // games[gameCode].players[playerName] = player;
-    games[gameCode].players[socket.id] = player;
-    allPlayers.push(player);
+        // random starting positions for now
+        Math.random() * gameSettings.worldWidth,
+        Math.random() * gameSettings.worldHeight,
+    ));
     console.log("Games");
     console.log(games);
 
@@ -138,7 +111,7 @@ io.on("connection", (socket) => {
         // socket.rooms.size === 0
         console.log("disconnect event");
         console.log(player);
-        delete games[gameCode].players[socket.id];
+        games[gameCode].removePlayer(games[gameCode].players[socket.id])
         io.to(gameCode).emit(
             "playerDisconnected",
         socket.id
