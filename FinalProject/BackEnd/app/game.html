@@ -11,8 +11,29 @@
 
 <button id="foo">Foo</button>
 
+ <div id="app">
+        <div id="pixi-container"></div>
+    </div>
+
 <script>
 let socket = io();
+let clientPlayers = {};
+
+socket.on('updatePlayers', (serializedPlayers) => {
+  console.log(serializedPlayers);
+  for (const id in backendPlayers) {
+    if(!clientPlayers[id]) {
+      clientPlayers[id] = {
+        id: id,
+        x: backendPlayers[id].x,
+        y: backendPlayers[id].y,
+        size: 40,
+      }
+    }
+  }
+  console.log(clientPlayers);
+  // render all these players;
+});
 
 let button = document.getElementById("foo");
 button.addEventListener("click", () => {
