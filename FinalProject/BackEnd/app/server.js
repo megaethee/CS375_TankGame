@@ -59,6 +59,24 @@ app.post("/game", (req, res) => {
     return res.json({ gameCode });
 });
 
+function naiveGameLoop(gameCode) {
+    // THE NAIVE LOOP: Just fire every 16ms (~60fps) blindly
+    setInterval(() => {
+        const speed = 5; // Pixels moved per tick directly
+
+        for (const id in games[gameCode].players) {
+            const p = players[id];
+            if (p.inputs.up) p.y -= speed;
+            if (p.inputs.down) p.y += speed;
+            if (p.inputs.left) p.x -= speed;
+            if (p.inputs.right) p.x += speed;
+        }
+
+        // Blindly blast state to everyone
+        io.emit('updatePlayers', this.serializeGame());
+    }, 1000 / 60);
+}
+
 io.on("connection", (socket) => {
     // connection event w/ client.
     console.log(socket.id, socket.handshake);
@@ -76,6 +94,9 @@ io.on("connection", (socket) => {
     ));
     console.log("Games");
     console.log(games);
+    // broadcast the state of all players to everyone so they get the new player
+    // so clients can render.
+    io.to(gameCode).emit("updatePlayers", Object.values(games[gameCode].players).serializeForUpdate())
 
     socket.on("shoot", (playerObj) => {
         // shoot button has been pressed

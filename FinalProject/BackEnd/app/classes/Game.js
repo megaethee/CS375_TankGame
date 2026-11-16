@@ -13,7 +13,7 @@ module.exports = class Game {
         this.players = {}; // k: socket.id. v: player
         this.bullets = [];
         
-        // this.lastUpdateTime = Date.now();
+        this.lastUpdateTime = Performance.now() / 1000;
         this.running = false; // active game running
     }
     handleInput(socket, dir) {
@@ -24,7 +24,7 @@ module.exports = class Game {
 
     update() {
         // Calculate time elapsed
-        const now = Date.now();
+        const now = Performance.now() / 1000;
         const dt = (now - this.lastUpdateTime) / 1000;
         this.lastUpdateTime = now;
         for (const player of Object.values(this.players)) {
