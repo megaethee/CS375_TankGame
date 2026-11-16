@@ -9,7 +9,7 @@ export class Drawing {
     isMouseDown = false; 
     d = 0;
     colors = ['red', 'green', 'blue', 'purple'];
-    dragTarget = null;  
+    static isDragging = false; 
 
     loopPoints(pointS) { 
         for (let i=0; i<this.drawSize; i++) { 
@@ -34,22 +34,26 @@ export class Drawing {
         app.stage.on('mousemove', event => {  
             this.mousePos = this.mousePos || { x: 0, y: 0 };
             this.mousePos.x = event.global.x;
-            this.mousePos.y = event.global.y;   
+            this.mousePos.y = event.global.y;    
         });
         app.stage.on('mousedown', event => {    
-            if (this.d > this.points.length-1) this.d = 0; 
-            console.log(this.d);
-            // This right here is what allows the seperation of the mesh ropes
-            this.history = [];
-            for (let i=this.drawSize-1; i>=0; i--) {
-                this.points[this.d][i].x = this.mousePos.x;
-                this.points[this.d][i].y = this.mousePos.y;
+            if (Drawing.isDragging) {
+                if (this.d > this.points.length-1) this.d = 0; 
+                console.log(this.d);
+                // This right here is what allows the seperation of the mesh ropes
+                this.history = [];
+                for (let i=this.drawSize-1; i>=0; i--) {
+                    this.points[this.d][i].x = this.mousePos.x;
+                    this.points[this.d][i].y = this.mousePos.y;
+                }
+                this.isMouseDown = true;  
             }
-            this.isMouseDown = true;  
         });
         app.stage.on('mouseup', event => {    
-            this.isMouseDown = false; 
-            this.d++;
+            if (Drawing.isDragging) {
+                this.isMouseDown = false; 
+                this.d++;
+            }
         });
     } 
 
@@ -64,14 +68,13 @@ export class Drawing {
         });
 
         return rope;
-    }
+    } 
 
-    grab(app) {
-    // --------------------- Testing dragging
+    grab(app) { 
         const circle = new Graphics().circle(0, 0, 30).fill('red');
         const circleTex = app.renderer.generateTexture(circle);
         const grab = new Sprite(circleTex);
-        let dragTarget = null;
+        let dragTarget = null; 
         grab.anchor.set(0.5);
         grab.eventMode = 'static';
         grab.cursor = 'pointer'; 
@@ -82,33 +85,33 @@ export class Drawing {
         function onGrabMove(event)
         {
             if (dragTarget) {
-            dragTarget.parent.toLocal(event.global, null, dragTarget.position);
+                dragTarget.parent.toLocal(event.global, null, dragTarget.position);
             }
         }
         function onGrabStart()
         {
-            dragTarget = this;
+            dragTarget = this;  
+            Drawing.isDragging = true;
             app.stage.on('mousemove', onGrabMove);
         }
         function onGrabEnd()
         {
             if (dragTarget) {
-            app.stage.off('mousemove', onGrabMove);
-            dragTarget = null;
+                app.stage.off('mousemove', onGrabMove);
+                dragTarget = null;  
+                Drawing.isDragging = false;
             }
-        }
-    // ------------------- End Testing Dragging
+        } 
     }
 
     tickerFunc() {
         if (!this.mousePos) return;
-         
-        if (this.isMouseDown) {
+        //console.log(Drawing.isDragging);
+        if (this.isMouseDown && Drawing.isDragging) {
             if (this.history.length > this.drawSize)
                 this.history.pop();
             this.history.unshift({x: this.mousePos.x, y: this.mousePos.y});
-             
-            console.log("Doing ticker func");
+            //console.log("Doing ticker func");
             for (let i=0; i<this.drawSize; i++) {
                 if (this.history[i] === undefined) return;  
                 this.points[this.d][i].x = this.history[i].x;
