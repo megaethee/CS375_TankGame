@@ -1,4 +1,5 @@
 const { makeid } = require("../utils.js");
+const Player = require("./classes/Player");
 module.exports = class Game {
     constructor() {
         let gameCode = makeid(4);
@@ -21,6 +22,9 @@ module.exports = class Game {
         this.players[socket.id].setDirection(dir);
         }
     }
+    
+
+
 
     update() {
         // Calculate time elapsed
@@ -42,11 +46,17 @@ module.exports = class Game {
         // - check if anyone has died.
     }
 
-    addPlayer(player) {
-        this.players[player.socketId] = player;
+    addPlayer(socket) {
+        this.players[socket.id] = new Player(
+            socket.id,
+            gameSettings,
+            // random starting positions for now
+            Math.random() * gameSettings.worldWidth,
+            Math.random() * gameSettings.worldHeight,
+        );
     }
-    removePlayer(player) {
-        delete this.players[player.socketId];
+    removePlayer(socket) {
+        delete this.players[socket.id];
     }
 
     serializeGame() {

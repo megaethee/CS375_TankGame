@@ -9,6 +9,11 @@ function makeid(length) {
         );
     }
     return result;
-}
+};
 
-module.exports = { makeid };
+function timestamp() {
+  return window.performance && window.performance.now ? window.performance.now() : new Date().getTime();
+};
+
+
+module.exports = { makeid, timestamp };

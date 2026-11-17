@@ -12,7 +12,6 @@ app.use(express.static("public"));
 const server = createServer(app);
 const io = new Server(server);
 const path = require('path');
-const Player = require("./classes/Player");
 // const PlayerConfig = require("./classes/PlayerConfig");
 // const PlayerData = require("./classes/PlayerData");
 const Bullet = require("./classes/Bullet");
@@ -27,8 +26,6 @@ let port = 3000;
 // each value is another json object wherein each key is a player name and value is whatever
 // state variable we need for that specific player.
 let games = {};
-let sessions = {};
-let serverPlayers = {};
 
 const gameSettings = {
   defaultSpeed: 3,
@@ -59,17 +56,28 @@ app.post("/game", (req, res) => {
     return res.json({ gameCode });
 });
 
+    // better than just having an interval
+function  frame() {
+    game.update();
+    this.render();
+    requestAnimationFrame(frame); // request the next frame
+}
+
+function render() {
+    console.log("Not yet implemented");
+
+}
+
+
 function naiveGameLoop(gameCode) {
+    //let's use requestAnimationFrame instead of setInterval
+    
     // THE NAIVE LOOP: Just fire every 16ms (~60fps) blindly
     setInterval(() => {
-        const speed = 5; // Pixels moved per tick directly
 
-        for (const id in games[gameCode].players) {
-            const p = players[id];
-            if (p.inputs.up) p.y -= speed;
-            if (p.inputs.down) p.y += speed;
-            if (p.inputs.left) p.x -= speed;
-            if (p.inputs.right) p.x += speed;
+        for (const game in games[gameCode]) {
+           game.update();
+        //    game.render();
         }
 
         // Blindly blast state to everyone
@@ -85,13 +93,7 @@ io.on("connection", (socket) => {
     console.log(`Connecting client ${socket.id} to game ${gameCode}`);
     // socket.join room being created - https://socket.io/docs/v4/rooms/
     socket.join(gameCode);
-    games[gameCode].addPlayer(new Player(
-        socket.id,
-        gameSettings,
-        // random starting positions for now
-        Math.random() * gameSettings.worldWidth,
-        Math.random() * gameSettings.worldHeight,
-    ));
+    games[gameCode].addPlayer(socket.id);
     console.log("Games");
     console.log(games);
     // broadcast the state of all players to everyone so they get the new player
@@ -132,7 +134,7 @@ io.on("connection", (socket) => {
         // socket.rooms.size === 0
         console.log("disconnect event");
         console.log(player);
-        games[gameCode].removePlayer(games[gameCode].players[socket.id])
+        games[gameCode].removePlayer(socket)
         io.to(gameCode).emit(
             "playerDisconnected",
         socket.id
