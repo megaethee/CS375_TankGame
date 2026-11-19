@@ -33,10 +33,10 @@ async function start() {
       mousePos.x = event.global.x;
       mousePos.y = event.global.y;    
   });
-  const draw = new Drawing();
-  draw.setMousePos(mousePos);
-  draw.initDrawing(app);
-  draw.grab(app);
+  //const draw = new Drawing();
+  //draw.setMousePos(mousePos);
+  //draw.initDrawing(app);
+  //draw.grab(app);
 
   const tank = new Tank();
   tank.setMousePos(mousePos);
@@ -45,7 +45,7 @@ async function start() {
   // Listen for animate update
   app.ticker.add((time) => {  
     tank.tickerFunc(app, walls, time); 
-    draw.tickerFunc(); 
+    //draw.tickerFunc(); 
   });
 }
 

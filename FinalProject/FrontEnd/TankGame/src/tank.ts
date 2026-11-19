@@ -8,7 +8,7 @@ export class Tank {
     moveX = 0;
     moveY = 0;
     moveSpeed = 2;
-    player = null;
+    player = undefined; 
     playerSize = 40;
 
     setMousePos(mousePosition) {
@@ -16,33 +16,34 @@ export class Tank {
     }
 
     initTank(app, window) {
-        // Initialize tank 
+        // Initialize tank    
         this.player = new Graphics().rect(0, 0, this.playerSize, this.playerSize).fill("green");
         this.player.position.set(300, 200);
         this.player.pivot.set(this.playerSize / 2, this.playerSize / 2);
-        app.stage.addChild(this.player); 
+        app.stage.addChild(this.player);  
+        //console.log(this.player.position);
         
         // Key events
         window.addEventListener("keydown", (keypress) => {
-            if (["ArrowUp", "w", "W"].includes(keypress.key)) {
-            this.moveY = -1;
+            if (["ArrowUp", "w", "W"].includes(keypress.key)) { 
+                this.moveY = -1;
             } else if (["ArrowDown", "s", "S"].includes(keypress.key)) {
-            this.moveY = 1;
+                this.moveY = 1;
             }
             if (["ArrowLeft", "a", "A"].includes(keypress.key)) {
-            this.moveX = -1;
+                this.moveX = -1;
             } else if (["ArrowRight", "d", "D"].includes(keypress.key)) {
-            this.moveX = 1;
+                this.moveX = 1;
             }
         })
         window.addEventListener("keyup", (keypress) => {
             if ((["ArrowUp", "w", "W"].includes(keypress.key) && this.moveY === -1) || 
             (["ArrowDown", "s", "S"].includes(keypress.key) && this.moveY === 1)) {
-            this.moveY = 0;
+                this.moveY = 0;
             }
             if ((["ArrowLeft", "a", "A"].includes(keypress.key) && this.moveX === -1) || 
             (["ArrowRight", "d", "D"].includes(keypress.key) && this.moveX === 1)) {
-            this.moveX = 0;
+                this.moveX = 0;
             }
         })
 
@@ -69,19 +70,24 @@ export class Tank {
         let speed = (this.moveX !== 0 && this.moveY !== 0) ? this.movespeed / 1.33 : this.movespeed;
 
         let projectedPos = {x: this.player.position.x + (speed * this.moveX * time.deltaTime),
-        y: this.player.position.y + (speed * this.moveY * time.deltaTime)};
+        y: this.player.position.y + (speed * this.moveY * time.deltaTime)}; 
+        // ProjectedPos is NaN which is causing the position to be set to NaN
+        console.log(speed);
+        //console.log(projectedPos);
+        //console.log(this.player.position.x);
+        //console.log(this.moveX);
         for (let wall of walls) {
         //console.log(wall);
-        if (Math.abs(this.player.y - wall.pivot.y) <= this.playerSize / 2 + wall.height / 2) {
-            if (Math.abs(projectedPos.x - wall.pivot.x) <= this.playerSize / 2 + wall.width / 2) {
-            projectedPos.x = this.player.x;
+            if (Math.abs(this.player.y - wall.pivot.y) <= this.playerSize / 2 + wall.height / 2) {
+                if (Math.abs(projectedPos.x - wall.pivot.x) <= this.playerSize / 2 + wall.width / 2) {
+                    projectedPos.x = this.player.x;
+                }
             }
-        }
-        if (Math.abs(this.player.x - wall.pivot.x) <= this.playerSize / 2 + wall.width / 2) {
-            if (Math.abs(projectedPos.y - wall.pivot.y) <= this.playerSize / 2 + wall.height / 2) {
-            projectedPos.y = this.player.y;
+            if (Math.abs(this.player.x - wall.pivot.x) <= this.playerSize / 2 + wall.width / 2) {
+                if (Math.abs(projectedPos.y - wall.pivot.y) <= this.playerSize / 2 + wall.height / 2) {
+                    projectedPos.y = this.player.y;
+                }
             }
-        }
         }
         this.player.position.set(projectedPos.x, projectedPos.y);
 
