@@ -69,14 +69,13 @@ function render() {
 }
 
 
-function naiveGameLoop(gameCode) {
-    //let's use requestAnimationFrame instead of setInterval
-    
+function naiveGameLoop(gameCode) {    
     // THE NAIVE LOOP: Just fire every 16ms (~60fps) blindly
     setInterval(() => {
 
         for (const game in games[gameCode]) {
            game.update();
+           io.to(gameCode).emit('updatePlayers', game.serializeGame());
         //    game.render();
         }
 

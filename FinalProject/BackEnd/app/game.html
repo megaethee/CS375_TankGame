@@ -10,6 +10,7 @@
 <script src="/socket.io.js"></script>
 
 <button id="foo">Foo</button>
+<button id="startGame">Start Game</button>
 
  <div id="app">
         <div id="pixi-container"></div>
@@ -40,6 +41,10 @@ button.addEventListener("click", () => {
   // send foo event to the server with data "bar"
   socket.emit("foo", "bar");
 });
+let startGame = document.getElementById("startGame");
+startGame.addEventListener("click", () => {
+  socket.emit("startGame");
+})
 
 // baz event received from server with data "qux"
 socket.on("baz", (data) => {

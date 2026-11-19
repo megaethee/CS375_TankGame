@@ -1,4 +1,4 @@
-const { makeid } = require("../utils.js");
+const { makeid, timestamp } = require("../utils.js");
 const Player = require("./classes/Player");
 module.exports = class Game {
     constructor() {
@@ -10,7 +10,7 @@ module.exports = class Game {
             }
         }*/
         this.id = gameCode;
-        this.sockets = {};
+        this.sockets = [];
         this.players = {}; // k: socket.id. v: player
         this.bullets = [];
         
@@ -32,7 +32,7 @@ module.exports = class Game {
         const dt = (now - this.lastUpdateTime) / 1000;
         this.lastUpdateTime = now;
         for (const player of Object.values(this.players)) {
-            player.updatePosition(dt);
+            player.update(dt);
         }
 
         for (const bullet of this.bullets) {
@@ -54,9 +54,11 @@ module.exports = class Game {
             Math.random() * gameSettings.worldWidth,
             Math.random() * gameSettings.worldHeight,
         );
+        this.sockets[socket.id] = socket;
     }
     removePlayer(socket) {
         delete this.players[socket.id];
+        delete this.sockets[socket.id];
     }
 
     serializeGame() {

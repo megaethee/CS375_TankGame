@@ -29,15 +29,14 @@ module.exports = class Player extends MovableObject{
       firing: false
     };
   }
-  updatePosition(dt) {
-    super(this.updatePosition(dt));
-    // Update score
-    // this.score += dt * Constants.SCORE_PER_SECOND;
-
+  update(dt) {
+    this.updatePosition(dt);
+    // would be place to modify score, create bullets, modify hp
     // Make sure the player stays in bounds
     this.x = Math.max(0, Math.min(Constants.MAP_SIZE, this.x));
     this.y = Math.max(0, Math.min(Constants.MAP_SIZE, this.y));
   }
+  
   serializeForUpdate() {
     return {
       ...(super.serializeForUpdate()),

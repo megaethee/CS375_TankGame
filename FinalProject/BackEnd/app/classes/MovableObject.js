@@ -13,8 +13,11 @@ class MovableObject {
     this.speed = speed;
   }
 
-  
+  updateVelocity(dt) {
 
+  }
+  
+  // goal is to make this an implicit euler integration.
   updatePosition(dt) {
     this.x += dt * this.speed * Math.sin(this.direction);
     this.y -= dt * this.speed * Math.cos(this.direction);
