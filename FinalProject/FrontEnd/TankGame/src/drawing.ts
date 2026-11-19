@@ -69,18 +69,22 @@ export class Drawing {
 
         return rope;
     } 
-
+    // Need seperate rope mesh objects to be associated per circle object
     grab(app) { 
-        const circle = new Graphics().circle(0, 0, 30).fill('red');
-        const circleTex = app.renderer.generateTexture(circle);
-        const grab = new Sprite(circleTex);
-        let dragTarget = null; 
-        grab.anchor.set(0.5);
-        grab.eventMode = 'static';
-        grab.cursor = 'pointer'; 
-        grab.on('mousedown', onGrabStart, grab);
-        app.stage.addChild(grab);
-
+        app.stage.on('mousedown', event => {
+            if (!Drawing.isDragging) {
+                const circle = new Graphics().circle(0, 0, 30).fill('red');
+                const circleTex = app.renderer.generateTexture(circle);
+                const grab = new Sprite(circleTex);
+                grab.position.set(this.mousePos.x, this.mousePos.y);
+                grab.anchor.set(0.5);
+                grab.eventMode = 'static';
+                grab.cursor = 'pointer'; 
+                grab.on('mousedown', onGrabStart, grab);
+                app.stage.addChild(grab);
+            }
+        });
+        let dragTarget = null;  
         app.stage.on('mouseup', onGrabEnd);
         function onGrabMove(event)
         {
@@ -98,8 +102,9 @@ export class Drawing {
         {
             if (dragTarget) {
                 app.stage.off('mousemove', onGrabMove);
+                app.stage.removeChild(dragTarget); 
                 dragTarget = null;  
-                Drawing.isDragging = false;
+                Drawing.isDragging = false; 
             }
         } 
     }
