@@ -15,10 +15,14 @@ async function start() {
   let moveY = 0;
 
   const wallSize = 20;
-  const topwall = new Graphics().rect(300, wallSize / 2, 600, wallSize).fill("black");
-  const leftwall = new Graphics().rect(wallSize / 2, 200, wallSize, 400).fill("black");
-  const rightwall = new Graphics().rect(600 - wallSize / 2, 200, wallSize, 400).fill("black");
-  const bottomwall = new Graphics().rect(300, 400 - wallSize / 2, 600, wallSize).fill("black");
+  const topwall = new Graphics().rect(0, 0, 600, wallSize).fill("black");
+  topwall.position.set(300, wallSize / 2);
+  const leftwall = new Graphics().rect(0, 0, wallSize, 400).fill("black");
+  leftwall.position.set(wallSize / 2, 200);
+  const rightwall = new Graphics().rect(0, 0, wallSize, 400).fill("black");
+  rightwall.position.set(600 - wallSize / 2, 200);
+  const bottomwall = new Graphics().rect(0, 0, 600, wallSize).fill("black");
+  bottomwall.position.set(300, 400 - wallSize / 2);
   let walls = [topwall, leftwall, rightwall, bottomwall];
   for (let wall of walls) {
     wall.pivot.set(wall.width / 2, wall.height / 2);
@@ -81,11 +85,16 @@ async function start() {
     let projectedPos = {x: player.position.x + (speed * moveX * time.deltaTime),
       y: player.position.y + (speed * moveY * time.deltaTime)};
     for (let wall of walls) {
-      if (Math.abs(projectedPos.x - wall.position.x) <= playerSize / 2 + wall.width) {
-        projectedPos.x = player.position.x;
+      console.log(wall);
+      if (Math.abs(player.y - wall.pivot.y) <= playerSize / 2 + wall.height / 2) {
+        if (Math.abs(projectedPos.x - wall.pivot.x) <= playerSize / 2 + wall.width / 2) {
+          projectedPos.x = player.x;
+        }
       }
-      if (Math.abs(projectedPos.y - wall.position.y) <= playerSize / 2 + wall.height) {
-        projectedPos.y = player.position.y;
+      if (Math.abs(player.x - wall.pivot.x) <= playerSize / 2 + wall.width / 2) {
+        if (Math.abs(projectedPos.y - wall.pivot.y) <= playerSize / 2 + wall.height / 2) {
+          projectedPos.y = player.y;
+        }
       }
     }
     player.position.set(projectedPos.x, projectedPos.y);
@@ -93,11 +102,11 @@ async function start() {
     for (let i = 0; i < bullets.length; i++) {
       bullets[i].position.x += bulletsOffs[i][0].x;
       bullets[i].position.y += bulletsOffs[i][0].y;
-      let globalPos = [bullets[i].position.x + bulletsOffs[i][1][0], bullets[i].position.y + bulletsOffs[i][1][1]];
-      if (globalPos[0] >= app.screen.width ||
-        globalPos[0] <= 0 ||
-        globalPos[1] >= app.screen.height ||
-        globalPos[1] <= 0
+      let bulletGlobalPos = [bullets[i].position.x + bulletsOffs[i][1][0], bullets[i].position.y + bulletsOffs[i][1][1]];
+      if (bulletGlobalPos[0] >= app.screen.width ||
+        bulletGlobalPos[0] <= 0 ||
+        bulletGlobalPos[1] >= app.screen.height ||
+        bulletGlobalPos[1] <= 0
       ) {
         app.stage.removeChild(bullets[i]);
         bulletsOffs.splice(i, 1);
