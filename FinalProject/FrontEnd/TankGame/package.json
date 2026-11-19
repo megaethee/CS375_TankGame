@@ -10,7 +10,6 @@
     "dev": "vite"
   },
   "dependencies": {
-    "@pixi/math-extras": "^7.4.3",
     "pixi.js": "^8.8.1"
   },
   "devDependencies": {
