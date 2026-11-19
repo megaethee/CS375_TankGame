@@ -9,7 +9,11 @@ export class Drawing {
     isMouseDown = false; 
     d = 0;
     colors = ['red', 'green', 'blue', 'purple'];
-    static isDragging = false; 
+    static isDragging = false;  
+
+    setMousePos(mousePosition) {
+        this.mousePos = mousePosition;
+    }
 
     loopPoints(pointS) { 
         for (let i=0; i<this.drawSize; i++) { 
@@ -27,15 +31,7 @@ export class Drawing {
             ropes.push(this.createRope(i, app));
             app.stage.addChild(ropes[i]);
         } 
-               
-        // Mouse events  
-        app.stage.eventMode = 'static';
-        app.stage.hitArea = app.screen;
-        app.stage.on('mousemove', event => {  
-            this.mousePos = this.mousePos || { x: 0, y: 0 };
-            this.mousePos.x = event.global.x;
-            this.mousePos.y = event.global.y;    
-        });
+                
         app.stage.on('mousedown', event => {    
             if (Drawing.isDragging) {
                 if (this.d > this.points.length-1) this.d = 0; 
