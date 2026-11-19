@@ -1,5 +1,6 @@
 import { Application, Assets, Graphics } from "pixi.js";
 import { Drawing } from "./drawing.ts";
+import { Tank } from "./tank.ts";
 
 async function start() {
   // Create a new application
@@ -10,6 +11,21 @@ async function start() {
 
   // Append the application canvas to the document body
   document.getElementById("pixi-container")!.appendChild(app.canvas); 
+
+  // GLobal elements which can remain in main and passed into satellite scripts
+  // Walls
+  const wallSize = 20;
+  const topwall = new Graphics().rect(300, wallSize / 2, 600, wallSize).fill("black");
+  const leftwall = new Graphics().rect(wallSize / 2, 200, wallSize, 400).fill("black");
+  const rightwall = new Graphics().rect(600 - wallSize / 2, 200, wallSize, 400).fill("black");
+  const bottomwall = new Graphics().rect(300, 400 - wallSize / 2, 600, wallSize).fill("black");
+  let walls = [topwall, leftwall, rightwall, bottomwall];
+  for (let wall of walls) {
+    wall.pivot.set(wall.width / 2, wall.height / 2);
+    app.stage.addChild(wall);
+  }
+
+  // Mouse position
   let mousePos = { x: 0, y: 0 };
   app.stage.eventMode = 'static';
   app.stage.hitArea = app.screen;
@@ -21,10 +37,14 @@ async function start() {
   draw.setMousePos(mousePos);
   draw.initDrawing(app);
   draw.grab(app);
+
+  const tank = new Tank();
+  tank.setMousePos(mousePos);
+  tank.initTank(app, window);
   
   // Listen for animate update
-  app.ticker.add((time) => { 
-    //if (!mousePos) return;  
+  app.ticker.add((time) => {  
+    tank.tickerFunc(app, walls, time); 
     draw.tickerFunc(); 
   });
 }
