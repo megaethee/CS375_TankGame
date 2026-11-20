@@ -1,4 +1,5 @@
 import { Application, Asset, Graphics } from "pixi.js";
+import { Drawing } from "./drawing.ts";
 
 export class Tank {
     mousePos = null;
@@ -7,7 +8,7 @@ export class Tank {
     bulletsOffs: any[] = []; 
     moveX = 0;
     moveY = 0;
-    moveSpeed = 2;
+    movespeed = 2;
     player = undefined; 
     playerSize = 40;
 
@@ -15,7 +16,8 @@ export class Tank {
         this.mousePos = mousePosition;
     }
 
-    initTank(app, window) {
+    initTank(app, window, draw) { 
+        let drawBullet = false;
         // Initialize tank    
         this.player = new Graphics().rect(0, 0, this.playerSize, this.playerSize).fill("green");
         this.player.position.set(300, 200);
@@ -35,6 +37,9 @@ export class Tank {
             } else if (["ArrowRight", "d", "D"].includes(keypress.key)) {
                 this.moveX = 1;
             }
+            if (["e", "E"].includes(keypress.key)) {
+                drawBullet = !drawBullet;
+            }
         })
         window.addEventListener("keyup", (keypress) => {
             if ((["ArrowUp", "w", "W"].includes(keypress.key) && this.moveY === -1) || 
@@ -53,6 +58,10 @@ export class Tank {
         let bulletCooldown = false;
         window.addEventListener("pointerdown", () => {
             if (bulletCooldown == true) return;
+            if (drawBullet) {
+                draw.grab(app);
+                return;
+            }
             let newBullet = new Graphics().rect(this.player.position.x, this.player.position.y, bulletSize, bulletSize).fill("green");
             newBullet.pivot.set(bulletSize / 2, bulletSize / 2);
             let dirVect = {x: this.mousePos.x - this.player.position.x, y: this.mousePos.y - this.player.position.y};
@@ -71,11 +80,7 @@ export class Tank {
 
         let projectedPos = {x: this.player.position.x + (speed * this.moveX * time.deltaTime),
         y: this.player.position.y + (speed * this.moveY * time.deltaTime)}; 
-        // ProjectedPos is NaN which is causing the position to be set to NaN
-        console.log(speed);
-        //console.log(projectedPos);
-        //console.log(this.player.position.x);
-        //console.log(this.moveX);
+ 
         for (let wall of walls) {
         //console.log(wall);
             if (Math.abs(this.player.y - wall.pivot.y) <= this.playerSize / 2 + wall.height / 2) {
@@ -100,7 +105,7 @@ export class Tank {
                 bulletGlobalPos[1] >= app.screen.height ||
                 bulletGlobalPos[1] <= 0
             ) {
-                app.stage.removeChild(bullets[i]);
+                app.stage.removeChild(this.bullets[i]);
                 this.bulletsOffs.splice(i, 1);
                 this.bullets.splice(i, 1);
             }
