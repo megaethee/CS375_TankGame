@@ -9,16 +9,14 @@ class MovableObject {
     this.x = x;
     this.y = y;
     // movement fields, should be null when object is still.
-    this.direction = direction;
-    this.speed = speed;
-  }
-
-  updateVelocity(dt) {
-
+    //radian representing 
+    this.direction = direction; // in radians
+    this.speed = speed; // velocity, units per second
   }
   
-  // goal is to make this an implicit euler integration.
-  updatePosition(dt) {
+  // most objects will have constant speed w/o acceleration
+  updateVelocity(dt) {
+    // integrate position using old speed and direction
     this.x += dt * this.speed * Math.sin(this.direction);
     this.y -= dt * this.speed * Math.cos(this.direction);
   }
