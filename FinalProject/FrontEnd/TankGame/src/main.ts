@@ -86,13 +86,13 @@ async function start() {
       y: player.position.y + (speed * moveY * time.deltaTime)};
     for (let wall of walls) {
       console.log(wall);
-      if (Math.abs(player.y - wall.pivot.y) <= playerSize / 2 + wall.height / 2) {
-        if (Math.abs(projectedPos.x - wall.pivot.x) <= playerSize / 2 + wall.width / 2) {
+      if (Math.abs(player.y - wall.position.y) <= playerSize / 2 + wall.height / 2) {
+        if (Math.abs(projectedPos.x - wall.position.x) <= playerSize / 2 + wall.width / 2) {
           projectedPos.x = player.x;
         }
       }
-      if (Math.abs(player.x - wall.pivot.x) <= playerSize / 2 + wall.width / 2) {
-        if (Math.abs(projectedPos.y - wall.pivot.y) <= playerSize / 2 + wall.height / 2) {
+      if (Math.abs(player.x - wall.position.x) <= playerSize / 2 + wall.width / 2) {
+        if (Math.abs(projectedPos.y - wall.position.y) <= playerSize / 2 + wall.height / 2) {
           projectedPos.y = player.y;
         }
       }
