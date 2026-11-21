@@ -14,9 +14,9 @@ const io = new Server(server);
 const path = require('path');
 // const PlayerConfig = require("./classes/PlayerConfig");
 // const PlayerData = require("./classes/PlayerData");
-const Bullet = require("./classes/Bullet");
-const Game  = require("./classes/Game.js");
-const { makeid } = require("./utils.js");
+const Bullet = require("./classes/Backend/Bullet");
+const Game  = require("./classes/Backend/Game.js");
+const { makeid } = require("./shared/utils.js");
 
 let host = "localhost";
 let port = 3000;
@@ -26,14 +26,6 @@ let port = 3000;
 // each value is another json object wherein each key is a player name and value is whatever
 // state variable we need for that specific player.
 let games = {};
-
-const gameSettings = {
-  defaultSpeed: 3,
-  defaultSize: 6,
-//   defaultZoom: 1.5,
-  worldWidth: 5000,
-  worldHeight: 5000,
-};
 
 
 
@@ -92,12 +84,12 @@ io.on("connection", (socket) => {
     console.log(`Connecting client ${socket.id} to game ${gameCode}`);
     // socket.join room being created - https://socket.io/docs/v4/rooms/
     socket.join(gameCode);
-    games[gameCode].addPlayer(socket.id);
+    games[gameCode].addPlayer(socket);
     console.log("Games");
     console.log(games);
     // broadcast the state of all players to everyone so they get the new player
     // so clients can render.
-    io.to(gameCode).emit("updatePlayers", Object.values(games[gameCode].players).serializeForUpdate())
+    // io.to(gameCode).emit("updatePlayers", Object.values(games[gameCode].players).serializeForUpdate())
 
     socket.on("shoot", (playerObj) => {
         // shoot button has been pressed

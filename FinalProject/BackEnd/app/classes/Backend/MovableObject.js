@@ -37,5 +37,12 @@ class MovableObject {
     const b = Math.floor(Math.random() * 200) + 50;
     return `rgb(${r},${g},${b})`;
   }
+  serializeForUpdate() {
+    return {
+      id: this.id,
+      x: this.x,
+      y: this.y,
+    }
+  }
 }
 module.exports = MovableObject;

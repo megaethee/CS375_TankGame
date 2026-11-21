@@ -1,5 +1,12 @@
 const { makeid, timestamp } = require("../../shared/utils.js");
-const Player = require("./classes/Player");
+const Player = require("./Player");
+const gameSettings = {
+  defaultSpeed: 3,
+  defaultSize: 6,
+//   defaultZoom: 1.5,
+  worldWidth: 5000,
+  worldHeight: 5000,
+};
 module.exports = class Game {
     constructor() {
         let gameCode = makeid(4);
@@ -14,7 +21,7 @@ module.exports = class Game {
         this.players = {}; // k: socket.id. v: player
         this.bullets = [];
         
-        this.lastUpdateTime = Performance.now() / 1000;
+        this.lastUpdateTime = performance.now() / 1000;
         this.running = false; // active game running
     }
     handleInput(socket, dir) {
@@ -28,8 +35,8 @@ module.exports = class Game {
 
     update() {
         // Calculate time elapsed
-        const now = Performance.now() / 1000;
-        const dt = (now - this.lastUpdateTime) / 1000;
+        const now = performance.now() / 1000;
+        const dt = (now - this.lastUpdateTime);
         this.lastUpdateTime = now;
         for (const player of Object.values(this.players)) {
             player.update(dt);
@@ -47,6 +54,7 @@ module.exports = class Game {
     }
 
     addPlayer(socket) {
+        console.log(socket);
         this.players[socket.id] = new Player(
             socket.id,
             gameSettings,
@@ -56,6 +64,7 @@ module.exports = class Game {
         );
         this.sockets[socket.id] = socket;
     }
+
     removePlayer(socket) {
         delete this.players[socket.id];
         delete this.sockets[socket.id];
