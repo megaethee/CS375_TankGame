@@ -11,6 +11,7 @@ export class Tank {
     movespeed = 2;
     player = undefined; 
     playerSize = 40;
+    bulletSize = 8;
 
     setMousePos(mousePosition) {
         this.mousePos = mousePosition;
@@ -54,7 +55,6 @@ export class Tank {
 
         // Bullets
         let bulletSpeed = 5;
-        const bulletSize = 8;
         let bulletCooldown = false;
         window.addEventListener("pointerdown", () => {
             if (bulletCooldown == true) return;
@@ -62,8 +62,8 @@ export class Tank {
                 draw.grab(app);
                 return;
             }
-            let newBullet = new Graphics().rect(this.player.position.x, this.player.position.y, bulletSize, bulletSize).fill("green");
-            newBullet.pivot.set(bulletSize / 2, bulletSize / 2);
+            let newBullet = new Graphics().rect(this.player.position.x, this.player.position.y, this.bulletSize, this.bulletSize).fill("green");
+            newBullet.pivot.set(this.bulletSize / 2, this.bulletSize / 2);
             let dirVect = {x: this.mousePos.x - this.player.position.x, y: this.mousePos.y - this.player.position.y};
             let angle = Math.atan2(dirVect.x, dirVect.y);
             let offset = {x: bulletSpeed * Math.sin(angle), y: bulletSpeed * Math.cos(angle)};
@@ -82,14 +82,13 @@ export class Tank {
         y: this.player.position.y + (speed * this.moveY * time.deltaTime)}; 
  
         for (let wall of walls) {
-        //console.log(wall);
-            if (Math.abs(this.player.y - wall.pivot.y) <= this.playerSize / 2 + wall.height / 2) {
-                if (Math.abs(projectedPos.x - wall.pivot.x) <= this.playerSize / 2 + wall.width / 2) {
+            if (Math.abs(this.player.y - wall.position.y) <= this.playerSize / 2 + wall.height / 2) {
+                if (Math.abs(projectedPos.x - wall.position.x) <= this.playerSize / 2 + wall.width / 2) {
                     projectedPos.x = this.player.x;
                 }
             }
-            if (Math.abs(this.player.x - wall.pivot.x) <= this.playerSize / 2 + wall.width / 2) {
-                if (Math.abs(projectedPos.y - wall.pivot.y) <= this.playerSize / 2 + wall.height / 2) {
+            if (Math.abs(this.player.x - wall.position.x) <= this.playerSize / 2 + wall.width / 2) {
+                if (Math.abs(projectedPos.y - wall.position.y) <= this.playerSize / 2 + wall.height / 2) {
                     projectedPos.y = this.player.y;
                 }
             }
@@ -100,14 +99,14 @@ export class Tank {
             this.bullets[i].position.x += this.bulletsOffs[i][0].x;
             this.bullets[i].position.y += this.bulletsOffs[i][0].y;
             let bulletGlobalPos = [this.bullets[i].position.x + this.bulletsOffs[i][1][0], this.bullets[i].position.y + this.bulletsOffs[i][1][1]];
-            if (bulletGlobalPos[0] >= app.screen.width ||
-                bulletGlobalPos[0] <= 0 ||
-                bulletGlobalPos[1] >= app.screen.height ||
-                bulletGlobalPos[1] <= 0
-            ) {
-                app.stage.removeChild(this.bullets[i]);
-                this.bulletsOffs.splice(i, 1);
-                this.bullets.splice(i, 1);
+            
+            for (let wall of walls) {
+                if (Math.abs(bulletGlobalPos[1] - wall.position.y) <= wall.height / 2 &&
+                    Math.abs(bulletGlobalPos[0] - wall.position.x) <= wall.width / 2) {
+                    app.stage.removeChild(this.bullets[i]);
+                    this.bulletsOffs.splice(i, 1);
+                    this.bullets.splice(i, 1);
+                }
             }
         }
     }
