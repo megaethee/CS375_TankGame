@@ -100,23 +100,12 @@ export class Tank {
             this.bullets[i].position.y += this.bulletsOffs[i][0].y;
             let bulletGlobalPos = [this.bullets[i].position.x + this.bulletsOffs[i][1][0], this.bullets[i].position.y + this.bulletsOffs[i][1][1]];
             
-            if (bulletGlobalPos[0] >= app.screen.width ||
-                bulletGlobalPos[0] <= 0 ||
-                bulletGlobalPos[1] >= app.screen.height ||
-                bulletGlobalPos[1] <= 0
-            ) {
-                app.stage.removeChild(this.bullets[i]);
-                this.bulletsOffs.splice(i, 1);
-                this.bullets.splice(i, 1);
-            }
-            else {
-                for (let wall of walls) {
-                    if (Math.abs(bulletGlobalPos[1] - wall.position.y) <= wall.height / 2 &&
-                        Math.abs(bulletGlobalPos[0] - wall.position.x) <= wall.width / 2) {
-                        app.stage.removeChild(this.bullets[i]);
-                        this.bulletsOffs.splice(i, 1);
-                        this.bullets.splice(i, 1);
-                    }
+            for (let wall of walls) {
+                if (Math.abs(bulletGlobalPos[1] - wall.position.y) <= wall.height / 2 &&
+                    Math.abs(bulletGlobalPos[0] - wall.position.x) <= wall.width / 2) {
+                    app.stage.removeChild(this.bullets[i]);
+                    this.bulletsOffs.splice(i, 1);
+                    this.bullets.splice(i, 1);
                 }
             }
         }
