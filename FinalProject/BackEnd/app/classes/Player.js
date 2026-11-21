@@ -2,10 +2,11 @@ const MovableObject = require("./MovableObject");
 const { makeid } = require("../utils.js");
 const PlayerData = require("./PlayerData.js");
 
+// todo: find constants from other similar games.
 module.exports = class Player extends MovableObject{
     // Container class representing a client's socket, their playerData/position in scene, and movementData
     // only unique argument is socketId. To readily select the socket when we need it.
-    constructor(socketId, settings, x, y) {
+    constructor(socketId, settings, x, y, accel=100, turnRate=0) {
     let playerId = makeid(4);
     let playerName = `player_${playerId}_${Date.now()}`;
     console.log(`New player: ${playerName}`);
@@ -18,7 +19,8 @@ module.exports = class Player extends MovableObject{
     )
 
     this.socketId = socketId;
-    
+    this.turnRate = turnRate;
+    this.accel = accel;
     this.settings = settings;
     this.playerData = new PlayerData(playerName);
     this.input = {
@@ -30,7 +32,14 @@ module.exports = class Player extends MovableObject{
     };
   }
   update(dt) {
+    // 1. move using current (pre-input) step speed and direction
     this.updatePosition(dt);
+    // 2. integrate velocity after updating position.
+    // new velocity is old velocity + accel * dt
+    this.speed += this.accel * dt;
+    this.direction += this.turnRate * dt; 
+
+    
     // would be place to modify score, create bullets, modify hp
     // Make sure the player stays in bounds
     this.x = Math.max(0, Math.min(Constants.MAP_SIZE, this.x));
