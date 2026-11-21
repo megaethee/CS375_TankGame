@@ -15,10 +15,14 @@ async function start() {
   // GLobal elements which can remain in main and passed into satellite scripts
   // Walls
   const wallSize = 20;
-  const topwall = new Graphics().rect(300, wallSize / 2, 600, wallSize).fill("black");
-  const leftwall = new Graphics().rect(wallSize / 2, 200, wallSize, 400).fill("black");
-  const rightwall = new Graphics().rect(600 - wallSize / 2, 200, wallSize, 400).fill("black");
-  const bottomwall = new Graphics().rect(300, 400 - wallSize / 2, 600, wallSize).fill("black");
+  const topwall = new Graphics().rect(0, 0, 600, wallSize).fill("black");
+  topwall.position.set(300, wallSize / 2);
+  const leftwall = new Graphics().rect(0, 0, wallSize, 400).fill("black");
+  leftwall.position.set(wallSize / 2, 200);
+  const rightwall = new Graphics().rect(0, 0, wallSize, 400).fill("black");
+  rightwall.position.set(600 - wallSize / 2, 200);
+  const bottomwall = new Graphics().rect(0, 0, 600, wallSize).fill("black");
+  bottomwall.position.set(300, 400 - wallSize / 2);
   let walls = [topwall, leftwall, rightwall, bottomwall];
   for (let wall of walls) {
     wall.pivot.set(wall.width / 2, wall.height / 2);

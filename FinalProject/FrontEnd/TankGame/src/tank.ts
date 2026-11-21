@@ -82,14 +82,13 @@ export class Tank {
         y: this.player.position.y + (speed * this.moveY * time.deltaTime)}; 
  
         for (let wall of walls) {
-        //console.log(wall);
-            if (Math.abs(this.player.y - wall.pivot.y) <= this.playerSize / 2 + wall.height / 2) {
-                if (Math.abs(projectedPos.x - wall.pivot.x) <= this.playerSize / 2 + wall.width / 2) {
+            if (Math.abs(this.player.y - wall.position.y) <= this.playerSize / 2 + wall.height / 2) {
+                if (Math.abs(projectedPos.x - wall.position.x) <= this.playerSize / 2 + wall.width / 2) {
                     projectedPos.x = this.player.x;
                 }
             }
-            if (Math.abs(this.player.x - wall.pivot.x) <= this.playerSize / 2 + wall.width / 2) {
-                if (Math.abs(projectedPos.y - wall.pivot.y) <= this.playerSize / 2 + wall.height / 2) {
+            if (Math.abs(this.player.x - wall.position.x) <= this.playerSize / 2 + wall.width / 2) {
+                if (Math.abs(projectedPos.y - wall.position.y) <= this.playerSize / 2 + wall.height / 2) {
                     projectedPos.y = this.player.y;
                 }
             }
