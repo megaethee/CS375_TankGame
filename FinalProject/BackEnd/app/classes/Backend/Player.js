@@ -1,6 +1,6 @@
 const MovableObject = require("./MovableObject");
 const { makeid } = require("../../shared/utils.js");
-const PlayerData = require("../PlayerData.js");
+const PlayerData = require("./PlayerData.js");
 
 // class to represent players on the backend and their state.
 module.exports = class Player extends MovableObject{
@@ -50,6 +50,8 @@ module.exports = class Player extends MovableObject{
     return {
       ...(super.serializeForUpdate()),
       direction: this.direction,
+      turnRate: this.turnRate,
+      accel: this.accel,
       // hp: this.hp,
     };
   }
