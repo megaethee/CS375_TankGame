@@ -1,36 +1,55 @@
 const MovableObject = require("./MovableObject");
 const { makeid } = require("../../shared/utils.js");
 const PlayerData = require("./PlayerData.js");
+const PlayerConfig = require("./PlayerConfig.js")
+
+const playerSettings = {
+  defaultSpeed: 3,
+  defaultSize: 6,
+//   defaultZoom: 1.5,
+  worldWidth: 5000,
+  worldHeight: 5000,
+};
 
 // class to represent players on the backend and their state.
 module.exports = class Player extends MovableObject{
     // Container class representing a client's socket, their playerData/position in scene, and movementData
     // only unique argument is socketId. To readily select the socket when we need it.
-    constructor(socketId, settings, x, y, accel=100, turnRate=0) {
-    let playerId = makeid(4);
-    let playerName = `player_${playerId}_${Date.now()}`;
-    console.log(`New player: ${playerName}`);
-    super(
-        playerName,
-        x,
-        y,
-        Math.random() * 2 * Math.PI, // random dir
-        settings.defaultSpeed,
-    )
+    constructor(
+      socketId,
+      x,
+      y,
+      accel=100, turnRate=0, size=40
+    ) {
+        let playerId = makeid(4);
+        let playerName = `player_${playerId}_${Date.now()}`;
+        console.log(`New player: ${playerName}`);
+        super(
+            playerName,
+            x,
+            y,
+            Math.random() * 2 * Math.PI, // random dir
+            playerSettings.defaultSpeed,
+        )
 
-    this.socketId = socketId;
-    this.turnRate = turnRate;
-    this.accel = accel;
-    this.settings = settings;
-    this.playerData = new PlayerData(playerName);
-    this.input = {
-      forward: false,
-      backward: false,
-      turnLeft: false,
-      turnRight: false,
-      firing: false
-    };
-  }
+        this.socketId = socketId;
+        this.turnRate = turnRate;
+        this.accel = accel;
+        this.size = 40
+        this.settings = settings;
+        this.playerData = new PlayerData(playerName);
+        this.playerConfig = new PlayerConfig(playerSettings);
+        
+
+        this.input = {
+          forward: false,
+          backward: false,
+          turnLeft: false,
+          turnRight: false,
+          firing: false
+        };
+    }
+
   update(dt) {
     // 1. move using current (pre-input) step speed and direction
     this.updatePosition(dt);
