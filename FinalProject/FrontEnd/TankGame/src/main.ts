@@ -23,14 +23,14 @@ async function start() {
   rightwall.position.set(600 - wallSize / 2, 200);
   const bottomwall = new Graphics().rect(0, 0, 600, wallSize).fill("black");
   bottomwall.position.set(300, 400 - wallSize / 2);
-  let walls = [topwall, leftwall, rightwall, bottomwall];
-  for (let wall of walls) {
+  const walls = [topwall, leftwall, rightwall, bottomwall];
+  for (const wall of walls) {
     wall.pivot.set(wall.width / 2, wall.height / 2);
     app.stage.addChild(wall);
   }
 
   // Mouse position
-  let mousePos = { x: 0, y: 0 };
+  const mousePos = { x: 0, y: 0 };
   app.stage.eventMode = "static";
   app.stage.hitArea = app.screen;
   app.stage.on("mousemove", (event) => {
