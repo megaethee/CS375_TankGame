@@ -116,7 +116,7 @@ io.on("connection", (socket) => {
         // socket.rooms.size !== 0 but someone is leaving
         console.log("disconnecting event");
         console.log(socket.rooms); // the Set contains at least the socket ID
-        console.log(player);
+        //console.log(player);
         console.log(games);
     });
 
@@ -124,7 +124,7 @@ io.on("connection", (socket) => {
         // i thought this would fire if the socket had 0 rooms... don't think that's true
         // socket.rooms.size === 0
         console.log("disconnect event");
-        console.log(player);
+        //console.log(player);
         games[gameCode].removePlayer(socket)
         io.to(gameCode).emit(
             "playerDisconnected",
