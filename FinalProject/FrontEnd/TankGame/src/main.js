@@ -1,6 +1,6 @@
 import { Application, Assets, Graphics } from "pixi.js";
-import { Drawing } from "./drawing.ts";
-import { Tank } from "./tank.ts";
+import { Drawing } from "./drawing.js";
+import { Tank } from "./tank.js";
 
 async function start() {
   // Create a new application
@@ -10,7 +10,10 @@ async function start() {
   await app.init({ background: "#f3f3f3", resizeTo: window });
 
   // Append the application canvas to the document body
-  document.getElementById("pixi-container")!.appendChild(app.canvas); 
+  const pixiContainer = document.getElementById("pixi-container");
+  if (pixiContainer) {
+    pixiContainer.appendChild(app.canvas)
+  }
 
   // GLobal elements which can remain in main and passed into satellite scripts
   // Walls

@@ -1,11 +1,15 @@
-import { Application, Asset, Graphics } from "pixi.js";
-import { Drawing } from "./drawing.ts";
+import { 
+  // Application,
+  // Asset,
+  Graphics
+} from "pixi.js";
+// import { Drawing } from "./drawing.js";
 
 export class Tank {
     mousePos = null;
 
-    bullets: any[] = [];
-    bulletsOffs: any[] = []; 
+    bullets = []; // list of graphics
+    bulletsOffs = [];  // list of coordinates
     moveX = 0;
     moveY = 0;
     movespeed = 2;
