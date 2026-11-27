@@ -1,15 +1,14 @@
 import { Graphics } from "pixi.js";
 
-type Point2D = {
-  x: number;
-  y: number;
-};
-
 export class Tank {
-  mousePos = null;
+    constructor(app, window) {
+        //TODO: define
 
-  bullets: Graphics[] = [];
-  bulletsOffs: Point2D[] = [];
+    }
+//   mousePos = null;
+
+  bullets = []; //list of graphics
+  bulletsOffs = []; //list of coordinates
   moveX = 0;
   moveY = 0;
   movespeed = 2;
@@ -21,57 +20,61 @@ export class Tank {
     this.mousePos = mousePosition;
   }
 
-  initTank(app, window, draw) {
-    let drawBullet = false;
-    // Initialize tank
-    this.player = new Graphics()
-      .rect(0, 0, this.playerSize, this.playerSize)
-      .fill("green");
-    this.player.position.set(300, 200);
-    this.player.pivot.set(this.playerSize / 2, this.playerSize / 2);
-    app.stage.addChild(this.player);
-    //console.log(this.player.position);
+  initTank(
+    app,
+    window,
+    draw
+    ) {
+        let drawBullet = false;
+        // Initialize tank
+        this.player = new Graphics()
+        .rect(0, 0, this.playerSize, this.playerSize)
+        .fill("green");
+        this.player.position.set(300, 200);
+        this.player.pivot.set(this.playerSize / 2, this.playerSize / 2);
+        app.stage.addChild(this.player);
+        //console.log(this.player.position);
 
-    // Key events
-    window.addEventListener("keydown", (keypress) => {
-      if (["ArrowUp", "w", "W"].includes(keypress.key)) {
-        this.moveY = -1;
-      } else if (["ArrowDown", "s", "S"].includes(keypress.key)) {
-        this.moveY = 1;
-      }
-      if (["ArrowLeft", "a", "A"].includes(keypress.key)) {
-        this.moveX = -1;
-      } else if (["ArrowRight", "d", "D"].includes(keypress.key)) {
-        this.moveX = 1;
-      }
-      if (["e", "E"].includes(keypress.key)) {
-        drawBullet = !drawBullet;
-      }
-    });
-    window.addEventListener("keyup", (keypress) => {
-      if (
-        (["ArrowUp", "w", "W"].includes(keypress.key) && this.moveY === -1) ||
-        (["ArrowDown", "s", "S"].includes(keypress.key) && this.moveY === 1)
-      ) {
-        this.moveY = 0;
-      }
-      if (
-        (["ArrowLeft", "a", "A"].includes(keypress.key) && this.moveX === -1) ||
-        (["ArrowRight", "d", "D"].includes(keypress.key) && this.moveX === 1)
-      ) {
-        this.moveX = 0;
-      }
-    });
+        // Key events
+        window.addEventListener("keydown", (keypress) => {
+        if (["ArrowUp", "w", "W"].includes(keypress.key)) {
+            this.moveY = -1;
+        } else if (["ArrowDown", "s", "S"].includes(keypress.key)) {
+            this.moveY = 1;
+        }
+        if (["ArrowLeft", "a", "A"].includes(keypress.key)) {
+            this.moveX = -1;
+        } else if (["ArrowRight", "d", "D"].includes(keypress.key)) {
+            this.moveX = 1;
+        }
+        if (["e", "E"].includes(keypress.key)) {
+            drawBullet = !drawBullet;
+        }
+        });
+        window.addEventListener("keyup", (keypress) => {
+        if (
+            (["ArrowUp", "w", "W"].includes(keypress.key) && this.moveY === -1) ||
+            (["ArrowDown", "s", "S"].includes(keypress.key) && this.moveY === 1)
+        ) {
+            this.moveY = 0;
+        }
+        if (
+            (["ArrowLeft", "a", "A"].includes(keypress.key) && this.moveX === -1) ||
+            (["ArrowRight", "d", "D"].includes(keypress.key) && this.moveX === 1)
+        ) {
+            this.moveX = 0;
+        }
+        });
 
     // Bullets
     const bulletSpeed = 5;
     let bulletCooldown = false;
     window.addEventListener("pointerdown", () => {
       if (bulletCooldown == true) return;
-      if (drawBullet) {
-        draw.grab(app);
-        return;
-      }
+    //   if (drawBullet) {
+    //     draw.grab(app);
+    //     return;
+    //   }
       const newBullet = new Graphics()
         .rect(
           this.player.position.x,

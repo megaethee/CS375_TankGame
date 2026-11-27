@@ -1,33 +1,28 @@
-import { Application, Sprite, Graphics, MeshRope, Point } from "pixi.js";
-
-type Point2D = {
-  x: number;
-  y: number;
-};
+import { Sprite, Graphics, MeshRope, Point } from "pixi.js";
 
 export class Drawing {
   // Initializing coordinate history array and points array for meshRope
   drawSize = 300;
   history = [];
-  points: Point2D[][] = [];
-  mousePos: Point2D | null = null;
+  points =  [];
+  mousePos = null;
   isMouseDown = false;
   d = 0;
   colors = ["red", "green", "blue", "purple"];
   static isDragging = false;
 
-  setMousePos(mousePosition: Point2D) {
+  setMousePos(mousePosition) {
     this.mousePos = mousePosition;
   }
 
-  loopPoints(pointS: Point2D[]) {
+  loopPoints(pointS) {
     for (let i = 0; i < this.drawSize; i++) {
       console.log("looping points");
       pointS.push(new Point(0, 0));
     }
   }
 
-  initDrawing(app: Application) {
+  initDrawing(app) {
     const ropes = [];
     // This initializes all new mesh ropes which are on standby for drawing; in effect, there can be as many ropes as there are colors in the colors array
     for (let i = 0; i < this.colors.length; i++) {
@@ -62,7 +57,7 @@ export class Drawing {
     });
   }
 
-  createRope(i: number, app: Application) {
+  createRope(i, app) {
     const rect = new Graphics().rect(0, 0, 50, 25).fill(this.colors[i]);
     const rectTexture = app.renderer.generateTexture(rect);
 
@@ -75,7 +70,7 @@ export class Drawing {
     return rope;
   }
   // Need seperate rope mesh objects to be associated per circle object
-  grab(app: Application) {
+  grab(app) {
     //app.stage.on('mousedown', event => {
     if (!Drawing.isDragging) {
       const circle = new Graphics().circle(0, 0, 30).fill("red");
