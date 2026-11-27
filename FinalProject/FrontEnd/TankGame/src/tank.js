@@ -1,10 +1,10 @@
 import { Graphics } from "pixi.js";
 
 export class Tank {
-    constructor(app, window) {
+    /*constructor(app, window) {
         //TODO: define
 
-    }
+    }*/
 //   mousePos = null;
 
   bullets = []; //list of graphics
@@ -71,10 +71,10 @@ export class Tank {
     let bulletCooldown = false;
     window.addEventListener("pointerdown", () => {
       if (bulletCooldown == true) return;
-    //   if (drawBullet) {
-    //     draw.grab(app);
-    //     return;
-    //   }
+      if (drawBullet) {
+        draw.grab(app);
+        return;
+      }
       const newBullet = new Graphics()
         .rect(
           this.player.position.x,
