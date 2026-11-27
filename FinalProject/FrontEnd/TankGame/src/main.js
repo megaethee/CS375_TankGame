@@ -1,5 +1,5 @@
 import { Application, Graphics } from "pixi.js";
-// import { Drawing } from "./drawing.js";
+import { Drawing } from "./drawing.js";
 import { Tank } from "./tank.js";
 
 async function start() {
@@ -43,9 +43,9 @@ async function start() {
   });
 
   // Handle Drawing "bullets"
-  // const draw = new Drawing();
-  // draw.setMousePos(mousePos);
-  // draw.initDrawing(app);
+  const draw = new Drawing();
+  draw.setMousePos(mousePos);
+  draw.initDrawing(app);
 
   const tank = new Tank();
   tank.setMousePos(mousePos);
