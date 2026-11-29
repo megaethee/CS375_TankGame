@@ -1,6 +1,6 @@
-import { Application, Graphics } from "pixi.js";
-import { Drawing } from "./drawing.ts";
-import { Tank } from "./tank.ts";
+import { Application, Assets, Graphics } from "pixi.js";
+import { Drawing } from "./drawing.js";
+import { Tank } from "./tank.js";
 
 async function start() {
   // Create a new application
@@ -10,7 +10,10 @@ async function start() {
   await app.init({ background: "#f3f3f3", resizeTo: window });
 
   // Append the application canvas to the document body
-  document.getElementById("pixi-container")!.appendChild(app.canvas);
+  const pixiContainer = document.getElementById("pixi-container");
+  if (pixiContainer) {
+    pixiContainer.appendChild(app.canvas);
+  }
 
   // GLobal elements which can remain in main and passed into satellite scripts
   // Walls
@@ -23,14 +26,14 @@ async function start() {
   rightwall.position.set(600 - wallSize / 2, 200);
   const bottomwall = new Graphics().rect(0, 0, 600, wallSize).fill("black");
   bottomwall.position.set(300, 400 - wallSize / 2);
-  const walls = [topwall, leftwall, rightwall, bottomwall];
-  for (const wall of walls) {
+  let walls = [topwall, leftwall, rightwall, bottomwall];
+  for (let wall of walls) {
     wall.pivot.set(wall.width / 2, wall.height / 2);
     app.stage.addChild(wall);
   }
 
   // Mouse position
-  const mousePos = { x: 0, y: 0 };
+  let mousePos = { x: 0, y: 0 };
   app.stage.eventMode = "static";
   app.stage.hitArea = app.screen;
   app.stage.on("mousemove", (event) => {
