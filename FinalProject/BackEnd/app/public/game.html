@@ -1,0 +1,57 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title></title>
+</head>
+<body>
+
+<script src="/socket.io.js"></script>
+<script type="module" src="/js/pixiInit.js"></script>
+
+<button id="foo">Foo</button>
+<button id="startGame">Start Game</button>
+
+ <div id="app">
+        <div id="pixi-container"></div>
+    </div>
+
+<script>
+let socket = io();
+let clientPlayers = {};
+
+socket.on('updatePlayers', (serializedPlayers) => {
+  console.log(serializedPlayers);
+  for (const id in backendPlayers) {
+    if(!clientPlayers[id]) {
+      clientPlayers[id] = {
+        id: id,
+        x: backendPlayers[id].x,
+        y: backendPlayers[id].y,
+        size: 40,
+      }
+    }
+  }
+  console.log(clientPlayers);
+  // render all these players;
+});
+
+let button = document.getElementById("foo");
+button.addEventListener("click", () => {
+  // send foo event to the server with data "bar"
+  socket.emit("foo", "bar");
+});
+let startGame = document.getElementById("startGame");
+startGame.addEventListener("click", () => {
+  socket.emit("startGame");
+})
+
+// baz event received from server with data "qux"
+socket.on("baz", (data) => {
+  console.log(data);
+});
+</script>
+
+</body>
+</html>
