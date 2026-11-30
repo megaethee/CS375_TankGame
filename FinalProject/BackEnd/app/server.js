@@ -81,6 +81,11 @@ io.on("connection", (socket) => {
     console.log(socket.id, socket.handshake);
     let urlParts = socket.handshake.headers.referer.split("/");
     let gameCode = urlParts[urlParts.length - 1];
+    if (!games[gameCode]) {
+        console.log(`Error: game ${gameCode} not found.`);
+        socket.disconnect();
+        return;
+    }
     console.log(`Connecting client ${socket.id} to game ${gameCode}`);
     // socket.join room being created - https://socket.io/docs/v4/rooms/
     socket.join(gameCode);
@@ -112,25 +117,27 @@ io.on("connection", (socket) => {
         io.to(gameCode).emit("baz", "qux")
     });
     
-    socket.on("disconnecting", () => {
+    socket.on("disconnecting", (reason) => {
+        // const player = games[gameCode].players[socket.id];
         // socket.rooms.size !== 0 but someone is leaving
-        console.log("disconnecting event");
+        console.log(`${socket.id} is leaving`);
+        console.log(reason);
+        if(games[gameCode]) {
+            games[gameCode].removePlayer(socket);
+            socket.to(gameCode).emit(
+                "playerDisconnected",
+                socket.id
+            );
+        }
         console.log(socket.rooms); // the Set contains at least the socket ID
-        console.log(player);
-        console.log(games);
     });
 
-    socket.on("disconnect", () => {
+    socket.on("disconnect", (reason) => {
         // i thought this would fire if the socket had 0 rooms... don't think that's true
         // socket.rooms.size === 0
-        console.log("disconnect event");
-        console.log(player);
-        games[gameCode].removePlayer(socket)
-        io.to(gameCode).emit(
-            "playerDisconnected",
-        socket.id
-        );
-        console.log("Games now:")
+        console.log(`${socket.id} has disconnected`);
+        console.log(reason);
+        console.log(`games now`);
         console.log(games);
     });
 
