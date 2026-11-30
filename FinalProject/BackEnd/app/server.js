@@ -12,10 +12,10 @@ app.use(express.static("public"));
 const server = createServer(app);
 const io = new Server(server);
 const path = require('path');
-// const PlayerConfig = require("./classes/PlayerConfig");
-// const PlayerData = require("./classes/PlayerData");
-const Bullet = require("./classes/Backend/Bullet");
-const Game  = require("./classes/Backend/Game.js");
+// const PlayerConfig = require("./models/PlayerConfig");
+// const PlayerData = require("./models/PlayerData");
+const Bullet = require("./models/Bullet.js");
+const Game  = require("./models/Game.js");
 const { makeid } = require("./shared/utils.js");
 
 let host = "localhost";
@@ -31,7 +31,7 @@ let games = {};
 
 // dynamic url for creation of a new room.
 app.get("/game/:gameCode", (req, res) => {
-    return res.sendFile("game.html", { root: __dirname });
+    return res.sendFile(path.join(__dirname, 'public/game.html'));
 })
 
 app.get("/", (req, res) => {
