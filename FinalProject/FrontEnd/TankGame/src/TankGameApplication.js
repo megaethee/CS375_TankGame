@@ -7,7 +7,7 @@ import { io } from "socket.io-client";
 
 // several decisions about this class came from trying to emanate structures and ideas from
 // colyseus's pixijs project template.
-export class TankGameApplication extends Application {
+class TankGameApplication extends Application {
     tank = null;
     drawing = null;
     walls = [];
@@ -20,12 +20,13 @@ export class TankGameApplication extends Application {
         });
         const pixiContainer = document.getElementById("pixi-container");
         if (pixiContainer) {
+            console.log("pixi container found");
             pixiContainer.appendChild(this.canvas);
         }
         // this.tank = new Tank();
         this.connect();
         this.setWalls();
-        this.gameLoop();
+        // this.gameLoop();
         // other stuff in
     }
     async connect() {
@@ -82,6 +83,23 @@ async function start() {
   if (pixiContainer) {
     pixiContainer.appendChild(app.canvas);
   }
+  // GLobal elements which can remain in main and passed into satellite scripts
+  // Walls
+  let walls = []
+  const wallSize = 20;
+  const topwall = new Graphics().rect(0, 0, 600, wallSize).fill("black");
+  topwall.position.set(300, wallSize / 2);
+  const leftwall = new Graphics().rect(0, 0, wallSize, 400).fill("black");
+  leftwall.position.set(wallSize / 2, 200);
+  const rightwall = new Graphics().rect(0, 0, wallSize, 400).fill("black");
+  rightwall.position.set(600 - wallSize / 2, 200);
+  const bottomwall = new Graphics().rect(0, 0, 600, wallSize).fill("black");
+  bottomwall.position.set(300, 400 - wallSize / 2);
+  walls = [topwall, leftwall, rightwall, bottomwall];
+  for (let wall of walls) {
+    wall.pivot.set(wall.width / 2, wall.height / 2);
+    app.stage.addChild(wall);
+  }
 
   
 
@@ -110,4 +128,9 @@ async function start() {
   });
 }
 
-start();
+// start();
+
+export {
+  TankGameApplication,
+  start,
+}
