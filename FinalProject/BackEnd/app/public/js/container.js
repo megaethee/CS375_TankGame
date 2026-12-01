@@ -11,4 +11,6 @@ async function start() {
     if (pixiContainer) {
         pixiContainer.appendChild(app.canvas);
     }
+    const topwall = new Graphics().rect(0, 0, 600, wallSize).fill("black");
+    app.stage.addChild(topwall);
 } start();

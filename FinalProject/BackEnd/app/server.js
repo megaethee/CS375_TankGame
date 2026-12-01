@@ -31,7 +31,7 @@ let games = {};
 
 // dynamic url for creation of a new room.
 app.get("/game/:gameCode", (req, res) => {
-    return res.sendFile(path.join(__dirname, 'public/game.html'));
+    return res.sendFile(path.join(__dirname, 'public/js/scene.html'));
 })
 
 app.get("/", (req, res) => {
@@ -46,10 +46,6 @@ app.post("/game", (req, res) => {
     let gameCode = newGame.id;
     
     return res.json({ gameCode });
-});
-
-app.post("/scene", (req, res) => {
-    
 });
 
     // better than just having an interval
