@@ -43,6 +43,7 @@ button.addEventListener("click", () => {
   // send foo event to the server with data "bar"
   socket.emit("foo", "bar");
 });
+
 let startGame = document.getElementById("startGame");
 startGame.addEventListener("click", () => {
   socket.emit("startGame");

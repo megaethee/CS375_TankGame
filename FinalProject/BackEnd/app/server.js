@@ -48,6 +48,10 @@ app.post("/game", (req, res) => {
     return res.json({ gameCode });
 });
 
+app.post("/scene", (req, res) => {
+    
+});
+
     // better than just having an interval
 function  frame() {
     game.update();
@@ -115,7 +119,7 @@ io.on("connection", (socket) => {
         console.log(data);
         // socket.emit("baz", "qux");
         io.to(gameCode).emit("baz", "qux")
-    });
+    }); 
     
     socket.on("disconnecting", (reason) => {
         // const player = games[gameCode].players[socket.id];
