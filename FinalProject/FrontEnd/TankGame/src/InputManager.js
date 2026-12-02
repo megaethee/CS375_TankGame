@@ -32,7 +32,7 @@ export class InputManager {
                 right: "d",
             },
             buttons: {
-                menu: Escape
+                menu: "Escape"
             },
         }
         this.registerInputHandlers();
