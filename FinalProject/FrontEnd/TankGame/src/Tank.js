@@ -7,15 +7,39 @@ import {
 
 export class Tank {
   mousePos = null;
+  stage = null;
+  sprite = undefined;
 
   bullets = []; // list of graphics
   bulletsOffs = []; // list of coordinates
   moveX = 0;
   moveY = 0;
   movespeed = 2;
-  player = undefined;
   playerSize = 40;
   bulletSize = 8;
+
+  constructor(stage) {
+    this.stage = stage;
+    this.state = {
+      x: 0,
+      y: 0,
+    }
+  }
+
+  createGraphics() {
+    this.graphics = new Graphics()
+      .rect(
+        0,
+        0,
+        this.playerSize,
+        this.playerSize
+      ).fill(
+        "green"
+      );
+    this.player.position.set(300, 200);
+    // this.player.pivot.set(this.playerSize / 2, this.playerSize / 2);
+    return this.graphics; //stage.addChild(tank.createGraphics());
+  }
 
   setMousePos(mousePosition) {
     this.mousePos = mousePosition;
@@ -32,6 +56,7 @@ export class Tank {
     app.stage.addChild(this.player);
     //console.log(this.player.position);
 
+    /*
     // Key events
     window.addEventListener("keydown", (keypress) => {
       if (["ArrowUp", "w", "W"].includes(keypress.key)) {
@@ -61,7 +86,7 @@ export class Tank {
       ) {
         this.moveX = 0;
       }
-    });
+    });*/
 
     // Bullets
     let bulletSpeed = 5;
@@ -103,7 +128,9 @@ export class Tank {
     });
   }
 
-  tickerFunc(app, walls, time) {
+  update(app, walls, time) {
+    // a lot of this function would actually be great to have as server code.
+    // if here
     let speed =
       this.moveX !== 0 && this.moveY !== 0
         ? this.movespeed / 1.33
