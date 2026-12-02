@@ -1,4 +1,4 @@
-const { makeid, timestamp } = require("../../shared/utils.js");
+const { makeid, timestamp } = require("../shared/utils.js");
 const Player = require("./Player");
 const gameSettings = {
   defaultSpeed: 3,
