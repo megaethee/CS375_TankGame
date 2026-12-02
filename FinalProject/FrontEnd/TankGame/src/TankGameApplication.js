@@ -8,13 +8,20 @@ import { io } from "socket.io-client";
 
 // several decisions about this class came from trying to emanate structures and ideas from
 // colyseus's pixijs project template.
+// Check https://gameprogrammingpatterns.com/component.html out, that's guided a lot of this refactoring.
+// TankGameApplication is becoming a context as described in https://refactoring.guru/design-patterns/state
+// its design is in line with the State design pattern.
 class TankGameApplication extends Application {
-    tank = null;
+    // things that should exist no matter what state you're in, even if they're empty/unset.
+    localTank = null;
     drawing = null;
     walls = [];
     players = {}; // k: socketid. v: Graphics
     socket = null; // socket for this client
     inputManager = null;
+    currentState = null
+    // I haven't found a good use for a constructor yet...
+    // these four functions are what really give this class its identity.
     async init () {
         await super.init({
             background: "#f3f3f3",
@@ -26,21 +33,54 @@ class TankGameApplication extends Application {
             pixiContainer.appendChild(this.canvas);
         }
         // this.tank = new Tank();
-        this.connect();
-        this.setWalls();
-        // this.gameLoop();
-        // other stuff in
+        this.inputManager = new InputManager();
+        // set the socket
+        await this.connect();
+        // start gameloop immediately, though on menustate it will do literally nothing
+        // still. if we don't start it here, we run into scenarios where a client has connected
+        // with a game but the pixijs gameloop isn't ticking.
+        this.gameLoop();
+        this.changeState(new MenuState());
     }
+
+    changeState(newState) {
+      this.currentState?.exit(this);
+      this.currentState = newState;
+      this.currentState.enter(this);
+    }
+    update(time) {
+      // the currentState knows what we want to do every frame, so we just call that.
+      this.currentState?.update(
+        this,
+        time,
+      );
+    }
+
+    gameLoop() {
+      this.ticker.add((time) => {
+          this.update(time);
+      });
+    }
+
     async connect() {
       // If running in development, the url argument needs to be specified since the server will listen on port 3000.
       // but when express serves everything, we don't need to specify the url.
       this.socket = import.meta.env.DEV
         ? io("http://localhost:3000")
-        : io();
+        : io(); // accesses port 8000
       this.socket.on("connect", () => {
         console.log(`client ${this.socket.id} connected`); 
       })
     }
+    createGameWorld() {
+      //makes and displays content in app.stage, starting with walls then the player's tank.
+      this.setWalls();
+      this.localTank = new Tank();
+      this.localTank.createGraphics();
+      this.stage.addChild(localTank);
+    }
+
+
     setWalls() {
       // GLobal elements which can remain in main and passed into satellite scripts
       // Walls
@@ -58,24 +98,6 @@ class TankGameApplication extends Application {
         wall.pivot.set(wall.width / 2, wall.height / 2);
         this.stage.addChild(wall);
       }
-    }
-
-    setUpInputs() {
-      this.inputManager = new InputManager();
-
-    }
-
-    update(time) {
-      // update all the drawings
-      // update all the players/tank
-      // apply interpolation
-      // draw.update(time);
-      // tank.update(time);
-    }
-    gameLoop() {
-      this.ticker.add((time) => {
-        this.update(time)
-      })
     }
 }
 async function start() {

@@ -20,16 +20,25 @@ export class Tank {
 
   constructor(stage) {
     this.stage = stage;
+    this.state = {
+      x: 0,
+      y: 0,
+    }
   }
 
   createGraphics() {
-    this.sprite = new Graphics()
-      .rect(0, 0, this.playerSize, this.playerSize)
-      .fill("green");
+    this.graphics = new Graphics()
+      .rect(
+        0,
+        0,
+        this.playerSize,
+        this.playerSize
+      ).fill(
+        "green"
+      );
     this.player.position.set(300, 200);
     // this.player.pivot.set(this.playerSize / 2, this.playerSize / 2);
-    return this.sprite; //stage.addChild(tank.createGraphics());
-
+    return this.graphics; //stage.addChild(tank.createGraphics());
   }
 
   setMousePos(mousePosition) {
@@ -120,6 +129,8 @@ export class Tank {
   }
 
   update(app, walls, time) {
+    // a lot of this function would actually be great to have as server code.
+    // if here
     let speed =
       this.moveX !== 0 && this.moveY !== 0
         ? this.movespeed / 1.33

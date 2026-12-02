@@ -1,4 +1,4 @@
-// entrypoint for 
+// entrypoint for the Frontend.
 import { TankGameApplication } from "./TankGameApplication"
 const app = new TankGameApplication();
 await app.init();

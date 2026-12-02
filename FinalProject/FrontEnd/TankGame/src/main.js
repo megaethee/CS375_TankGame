@@ -48,7 +48,7 @@ async function start() {
 
   const tank = new Tank();
   tank.setMousePos(mousePos);
-  tank.initTank(app, window, draw);
+  tank.createGraphics(app, window, draw);
 
   // Listen for animate update
   app.ticker.add((time) => {
