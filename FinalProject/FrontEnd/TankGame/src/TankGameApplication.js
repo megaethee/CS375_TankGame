@@ -9,7 +9,7 @@ import { io } from "socket.io-client";
 // colyseus's pixijs project template.
 class TankGameApplication extends Application {
     tank = null;
-    drawing = null;
+    drawing = null; 
     walls = [];
     players = {}; // k: socketid. v: Graphics
     socket = null; // socket for this client
@@ -23,10 +23,19 @@ class TankGameApplication extends Application {
             console.log("pixi container found");
             pixiContainer.appendChild(this.canvas);
         }
-        // this.tank = new Tank();
+        this.tank = new Tank();
+        this.drawing = new Drawing();
+
         this.connect();
         this.setWalls();
-        // this.gameLoop();
+        
+        //this.tank.setMousePos(mousePos);
+        //this.tank.initTank(app, window, draw);
+
+        //this.drawing.setMousePos(mousePos);
+        //this.drawing.initDrawing(app);
+
+        //this.gameLoop();
         // other stuff in
     }
     async connect() {
@@ -37,8 +46,9 @@ class TankGameApplication extends Application {
         : io();
       this.socket.on("connect", () => {
         console.log(`client ${this.socket.id} connected`); 
-      })
+      })  
     }
+
     setWalls() {
       // GLobal elements which can remain in main and passed into satellite scripts
       // Walls
@@ -64,6 +74,8 @@ class TankGameApplication extends Application {
       // apply interpolation
       // draw.update(time);
       // tank.update(time);
+      this.tank.tickerFunc();
+      this.drawing.tickerFunc();
     }
     gameLoop() {
       this.ticker.add((time) => {
