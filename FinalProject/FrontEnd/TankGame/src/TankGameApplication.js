@@ -1,6 +1,7 @@
 import { Application, Assets, Graphics } from "pixi.js";
 import { Drawing } from "./drawing.js";
-import { Tank } from "./tank.js";
+import { Tank } from "./Tank.js";
+import { InputManager } from "./InputManager.js";
 // I installed socket.io-client to FrontEnd/TankGame/.
 import { io } from "socket.io-client";
 
@@ -13,6 +14,7 @@ class TankGameApplication extends Application {
     walls = [];
     players = {}; // k: socketid. v: Graphics
     socket = null; // socket for this client
+    inputManager = null;
     async init () {
         await super.init({
             background: "#f3f3f3",
@@ -56,6 +58,11 @@ class TankGameApplication extends Application {
         wall.pivot.set(wall.width / 2, wall.height / 2);
         this.stage.addChild(wall);
       }
+    }
+
+    setUpInputs() {
+      this.inputManager = new InputManager();
+
     }
 
     update(time) {
