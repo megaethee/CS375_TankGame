@@ -1,7 +1,4 @@
 // entrypoint for 
-import { TankGameApplication } from "./TankGameApplication"
+import { TankGameApplication, start } from "./TankGameApplication"
 const app = new TankGameApplication();
 await app.init();
-
-//import { start } from "./TankGameApplication"
-//start();

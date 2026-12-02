@@ -23,19 +23,26 @@ class TankGameApplication extends Application {
             console.log("pixi container found");
             pixiContainer.appendChild(this.canvas);
         }
-        this.tank = new Tank();
+        //this.tank = new Tank();
         this.drawing = new Drawing();
 
         this.connect();
         this.setWalls();
-        
+       
+        let mousePos = { x: 0, y: 0 };
+        this.stage.eventMode = "static";
+        this.stage.hitArea = app.screen;
+        this.stage.on("mousemove", (event) => {
+          mousePos.x = event.global.x;
+          mousePos.y = event.global.y;
+        });
         //this.tank.setMousePos(mousePos);
         //this.tank.initTank(app, window, draw);
 
-        //this.drawing.setMousePos(mousePos);
-        //this.drawing.initDrawing(app);
+        this.drawing.setMousePos(mousePos);
+        this.drawing.initDrawing(this);
 
-        //this.gameLoop();
+        this.gameLoop();
         // other stuff in
     }
     async connect() {
@@ -74,7 +81,7 @@ class TankGameApplication extends Application {
       // apply interpolation
       // draw.update(time);
       // tank.update(time);
-      this.tank.tickerFunc();
+      //this.tank.tickerFunc();
       this.drawing.tickerFunc();
     }
     gameLoop() {
