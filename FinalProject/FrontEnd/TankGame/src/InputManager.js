@@ -33,7 +33,7 @@ export class InputManager {
             },
             buttons: {
                 menu: Escape
-            }            
+            },
         }
         this.registerInputHandlers();
     }
@@ -51,5 +51,11 @@ export class InputManager {
                 this.keyboardState[event.key] = false;
             }
         });
+        // needs to listen for mouse clicks too
+    }
+    isPressed() {
+        Object.keys(this.keyboardState).filter((keyName) => {
+            return this.keyboardState[keyName] !== false;
+        })
     }
 }
