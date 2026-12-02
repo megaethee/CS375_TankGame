@@ -13,7 +13,7 @@ import { io } from "socket.io-client";
 // its design is in line with the State design pattern.
 class TankGameApplication extends Application {
     // things that should exist no matter what state you're in, even if they're empty/unset.
-    localTank = null;
+    localPlayerId = null;
     drawing = null;
     walls = [];
     players = {}; // k: socketid. v: Graphics
@@ -75,9 +75,20 @@ class TankGameApplication extends Application {
     createGameWorld() {
       //makes and displays content in app.stage, starting with walls then the player's tank.
       this.setWalls();
-      this.localTank = new Tank();
-      this.localTank.createGraphics();
-      this.stage.addChild(localTank);
+      this.localPlayerId = this.socket.id;
+      this.addPlayer(playerId);
+    }
+    addPlayer(playerId) {
+      if(!this.players[playerId]) {
+        const tank = new Tank();
+        const tankSprite = tank.createSprite();
+        this.players[playerId] = tank;
+        this.stage.addChild(tankSprite);
+      }
+      return
+    }
+    getLocalTank() {
+      return this.players[this.localPlayerId];
     }
 
 

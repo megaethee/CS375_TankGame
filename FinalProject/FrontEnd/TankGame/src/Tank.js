@@ -8,7 +8,7 @@ import {
 export class Tank {
   mousePos = null;
   stage = null;
-  sprite = undefined;
+  graphics = undefined;
 
   bullets = []; // list of graphics
   bulletsOffs = []; // list of coordinates
@@ -20,14 +20,15 @@ export class Tank {
 
   constructor(stage) {
     this.stage = stage;
+    // unused, but so we can start thinking about it...
     this.state = {
       x: 0,
       y: 0,
     }
   }
 
-  createGraphics() {
-    this.graphics = new Graphics()
+  createSprite() {
+    this.sprite = new Graphics()
       .rect(
         0,
         0,
@@ -36,9 +37,9 @@ export class Tank {
       ).fill(
         "green"
       );
-    this.player.position.set(300, 200);
-    // this.player.pivot.set(this.playerSize / 2, this.playerSize / 2);
-    return this.graphics; //stage.addChild(tank.createGraphics());
+    this.sprite.position.set(300, 200);
+    // this.sprite.pivot.set(this.playerSize / 2, this.playerSize / 2);
+    return this.sprite; //stage.addChild(tank.createGraphics());
   }
 
   setMousePos(mousePosition) {
@@ -48,13 +49,13 @@ export class Tank {
   initTank(app, window, draw) {
     let drawBullet = false;
     // Initialize tank
-    this.player = new Graphics()
+    this.sprite = new Graphics()
       .rect(0, 0, this.playerSize, this.playerSize)
       .fill("green");
-    this.player.position.set(300, 200);
-    this.player.pivot.set(this.playerSize / 2, this.playerSize / 2);
-    app.stage.addChild(this.player);
-    //console.log(this.player.position);
+    this.sprite.position.set(300, 200);
+    this.sprite.pivot.set(this.playerSize / 2, this.playerSize / 2);
+    app.stage.addChild(this.sprite);
+    //console.log(this.sprite.position);
 
     /*
     // Key events
@@ -99,16 +100,16 @@ export class Tank {
       }
       let newBullet = new Graphics()
         .rect(
-          this.player.position.x,
-          this.player.position.y,
+          this.sprite.position.x,
+          this.sprite.position.y,
           this.bulletSize,
           this.bulletSize,
         )
         .fill("green");
       newBullet.pivot.set(this.bulletSize / 2, this.bulletSize / 2);
       let dirVect = {
-        x: this.mousePos.x - this.player.position.x,
-        y: this.mousePos.y - this.player.position.y,
+        x: this.mousePos.x - this.sprite.position.x,
+        y: this.mousePos.y - this.sprite.position.y,
       };
       let angle = Math.atan2(dirVect.x, dirVect.y);
       let offset = {
@@ -118,7 +119,7 @@ export class Tank {
       this.bullets.push(newBullet);
       this.bulletsOffs.push([
         offset,
-        [this.player.position.x, this.player.position.y],
+        [this.sprite.position.x, this.sprite.position.y],
       ]);
       app.stage.addChild(newBullet);
       bulletCooldown = true;
@@ -137,35 +138,35 @@ export class Tank {
         : this.movespeed;
 
     let projectedPos = {
-      x: this.player.position.x + speed * this.moveX * time.deltaTime,
-      y: this.player.position.y + speed * this.moveY * time.deltaTime,
+      x: this.sprite.position.x + speed * this.moveX * time.deltaTime,
+      y: this.sprite.position.y + speed * this.moveY * time.deltaTime,
     };
 
     for (let wall of walls) {
       if (
-        Math.abs(this.player.y - wall.position.y) <=
+        Math.abs(this.sprite.y - wall.position.y) <=
         this.playerSize / 2 + wall.height / 2
       ) {
         if (
           Math.abs(projectedPos.x - wall.position.x) <=
           this.playerSize / 2 + wall.width / 2
         ) {
-          projectedPos.x = this.player.x;
+          projectedPos.x = this.sprite.x;
         }
       }
       if (
-        Math.abs(this.player.x - wall.position.x) <=
+        Math.abs(this.sprite.x - wall.position.x) <=
         this.playerSize / 2 + wall.width / 2
       ) {
         if (
           Math.abs(projectedPos.y - wall.position.y) <=
           this.playerSize / 2 + wall.height / 2
         ) {
-          projectedPos.y = this.player.y;
+          projectedPos.y = this.sprite.y;
         }
       }
     }
-    this.player.position.set(projectedPos.x, projectedPos.y);
+    this.sprite.position.set(projectedPos.x, projectedPos.y);
 
     for (let i = 0; i < this.bullets.length; i++) {
       this.bullets[i].position.x += this.bulletsOffs[i][0].x;
