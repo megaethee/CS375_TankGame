@@ -17,9 +17,11 @@ async function connect() {
     //socket = io("http://localhost:5173");
 
     socket = io("http://localhost:3000");
-    socket.on("connect", () => {
-      console.log(`client ${this.socket.id} connected`);
-    })
+    //socket.on("connect", () => {
+    //  console.log(`client ${this.socket.id} connected`);
+    //})
+
+    start();
 }
 
 async function start() {
@@ -43,8 +45,8 @@ async function start() {
   app.stage.hitArea = app.screen;
   app.stage.on("mousemove", (event) => {
     socket.emit("mouseMovement", {
-      x: event.global.x;
-      y: event.global.y;
+      x: event.global.x,
+      y: event.global.y
     })
     //mousePos.x = event.global.x;
     //mousePos.y = event.global.y;
@@ -56,18 +58,18 @@ async function start() {
   //draw.initDrawing(app); 
  
   // Listen for animate update
+  let code = null;
   socket.on("mouseMoved", (data) => {
     mousePos.x = data.x;
     mousePos.y = data.y;
+    code = data.id;
   })
-  app.ticker.add((time) => { 
-    socket.on("mouseMoved" (data) => {
-      console.log(mousePos.x);
-      console.log(mousePos.y);
-    })
+  app.ticker.add((time) => {  
+    console.log(code + " " + mousePos.x);
+    //console.log( + mousePos.y); 
     //draw.tickerFunc();
   });
 }
 
 await connect();
-start();
+//start();

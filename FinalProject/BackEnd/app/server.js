@@ -28,7 +28,7 @@ let games = {};
 
 // dynamic url for creation of a new room.
 app.get("/game/:gameCode", (req, res) => {
-    return res.sendFile(path.join(__dirname, 'public/build/index.html'));
+    return res.sendFile(path.join(__dirname, 'public/gameindex.html'));
 })
 
 app.get("/", (req, res) => {
@@ -57,14 +57,16 @@ app.post("/game", (req, res) => {
 //
 //}
 
-function naiveGameLoop(gameCode) {    
+function naiveGameLoop(gameCode, socket, data) {    
     // THE NAIVE LOOP: Just fire every 16ms (~60fps) blindly
     setInterval(() => {
 
-        for (const game in games[gameCode]) {
-           game.update();
-           //io.to(gameCode).emit('updatePlayers', game.serializeGame()); 
-        }
+        //for (const game in games[gameCode]) {
+           //game.update();
+        games[gameCode].drawingBullets[socket.id].x = data.x;
+        games[gameCode].drawingBullets[socket.id].y = data.y;
+        io.to(gameCode).emit('mouseMoved', games[gameCode].serializeGame(socket)); 
+        //}
 
         // Blindly blast state to everyone
         //io.emit('updatePlayers', this.serializeGame());
@@ -88,6 +90,9 @@ io.on("connection", (socket) => {
     console.log("Games");
     console.log(games); 
 
+    socket.on("mouseMovement", (data) => {
+        naiveGameLoop(gameCode, socket, data);
+    })
     // example custom event foo taking data from client
    socket.on("foo", (data) => {
         console.log(data);

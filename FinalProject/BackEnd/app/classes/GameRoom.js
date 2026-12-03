@@ -1,5 +1,5 @@
 const { makeid, timestamp } = require("../shared/utils.js");
-const drawings = require("./DrawingBullet");
+const DrawingBullet = require("./DrawingBullet");
 const gameSettings = {
   defaultSpeed: 3,
   defaultSize: 6,
@@ -7,7 +7,7 @@ const gameSettings = {
   worldWidth: 5000,
   worldHeight: 5000,
 };
-module.exports = class Game {
+module.exports = class GameRoom {
     constructor() {
         let gameCode = makeid(4); 
         this.id = gameCode;
@@ -28,9 +28,11 @@ module.exports = class Game {
 
     addDrawBullet(socket) {
         console.log(socket);
-        let drawBullet = drawings(); 
-        drawBullet.id = socket.id;
-        this.drawingBullets.push(drawBullet);
+        this.drawingBullets[socket.id] = new DrawingBullet(
+            socket.id,
+            1,
+            1
+        );
         this.sockets[socket.id] = socket;
     }
 
@@ -39,9 +41,11 @@ module.exports = class Game {
         delete this.sockets[socket.id];
     }
 
-    //serializeGame() {
-    //    return { 
-    //        drawingBullets: this.drawingBullets
-    //    }
-    //}
+    serializeGame(socket) {
+        return { 
+            x: this.drawingBullets[socket.id].x,
+            y: this.drawingBullets[socket.id].y,
+            id: socket.id 
+        }
+    }
 }
