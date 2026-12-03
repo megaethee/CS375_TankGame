@@ -12,10 +12,7 @@ app.use(express.static("public"));
 const server = createServer(app);
 const io = new Server(server);
 const path = require('path');
-// const PlayerConfig = require("./models/PlayerConfig");
-// const PlayerData = require("./models/PlayerData");
-const Bullet = require("./models/Bullet.js");
-const Game  = require("./models/Game.js");
+const GameRoom  = require("./classes/GameRoom.js");
 const { makeid } = require("./shared/utils.js");
 
 let host = "localhost";
@@ -31,7 +28,7 @@ let games = {};
 
 // dynamic url for creation of a new room.
 app.get("/game/:gameCode", (req, res) => {
-    return res.sendFile(path.join(__dirname, 'public/game.html'));
+    return res.sendFile(path.join(__dirname, 'public/build/index.html'));
 })
 
 app.get("/", (req, res) => {
@@ -40,7 +37,7 @@ app.get("/", (req, res) => {
 
 app.post("/game", (req, res) => {
     // write a new game to server. retrieve id as resp data to give to client
-    let newGame = new Game();
+    let newGame = new GameRoom();
     games[newGame.id] = newGame;
 
     let gameCode = newGame.id;
@@ -49,17 +46,16 @@ app.post("/game", (req, res) => {
 });
 
     // better than just having an interval
-function  frame() {
-    game.update();
-    this.render();
-    requestAnimationFrame(frame); // request the next frame
-}
-
-function render() {
-    console.log("Not yet implemented");
-
-}
-
+//function  frame() {
+//    game.update();
+//    this.render();
+//    requestAnimationFrame(frame); // request the next frame
+//}
+//
+//function render() {
+//    console.log("Not yet implemented");
+//
+//}
 
 function naiveGameLoop(gameCode) {    
     // THE NAIVE LOOP: Just fire every 16ms (~60fps) blindly
@@ -67,12 +63,11 @@ function naiveGameLoop(gameCode) {
 
         for (const game in games[gameCode]) {
            game.update();
-           io.to(gameCode).emit('updatePlayers', game.serializeGame());
-        //    game.render();
+           //io.to(gameCode).emit('updatePlayers', game.serializeGame()); 
         }
 
         // Blindly blast state to everyone
-        io.emit('updatePlayers', this.serializeGame());
+        //io.emit('updatePlayers', this.serializeGame());
     }, 1000 / 60);
 }
 
@@ -89,26 +84,9 @@ io.on("connection", (socket) => {
     console.log(`Connecting client ${socket.id} to game ${gameCode}`);
     // socket.join room being created - https://socket.io/docs/v4/rooms/
     socket.join(gameCode);
-    games[gameCode].addPlayer(socket);
+    games[gameCode].addDrawBullet(socket);
     console.log("Games");
-    console.log(games);
-    // broadcast the state of all players to everyone so they get the new player
-    // so clients can render.
-    // io.to(gameCode).emit("updatePlayers", Object.values(games[gameCode].players).serializeForUpdate())
-
-    socket.on("shoot", (playerObj) => {
-        // shoot button has been pressed
-        let bullet = new Bullet(makeid(5), socket.id)
-    } )
-
-
-    /*socket.on("initGame", (playerObj) => {
-        // const playerName = playerObj.playerName;
-        // const playerConfig = new PlayerConfig(gameSettings);
-        // const playerData = new PlayerData(playerName, gameSettings);
-        // player = new Player(socket.id, playerConfig, playerData);
-        // players.push({ playerData })
-    })*/
+    console.log(games); 
 
     // example custom event foo taking data from client
    socket.on("foo", (data) => {
