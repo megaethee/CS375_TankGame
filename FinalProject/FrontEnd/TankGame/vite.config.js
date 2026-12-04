@@ -3,7 +3,7 @@ import { defineConfig } from "vite";
 // https://vite.dev/config/
 export default defineConfig({
   build: {
-    outDir: "../../BackEnd/app/public",
+    outDir: "../../BackEnd/app/public/build",
     emptyOutDir: true,
   },
   server: {

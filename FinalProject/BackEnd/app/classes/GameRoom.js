@@ -46,6 +46,7 @@ module.exports = class GameRoom {
             50
         );
         this.sockets[socket.id] = socket;
+        console.log("This here is a tank object: " + this.tanks[socket.id]);
         socket.emit("tankConnected", this.tanks[socket.id]);
     }
 
