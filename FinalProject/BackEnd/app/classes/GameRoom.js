@@ -1,5 +1,6 @@
 const { makeid, timestamp } = require("../shared/utils.js");
 const DrawingBullet = require("./DrawingBullet");
+const Tank = require("./Tank");
 const gameSettings = {
   defaultSpeed: 3,
   defaultSize: 6,
@@ -13,7 +14,8 @@ module.exports = class GameRoom {
         this.id = gameCode;
         this.sockets = [];
         //this.players = {}; // k: socket.id. v: player
-        this.drawingBullets = [];
+        this.bullets = [];
+        this.tanks = [];
         
         this.lastUpdateTime = performance.now() / 1000;
         this.running = false; // active game running
@@ -36,16 +38,35 @@ module.exports = class GameRoom {
         this.sockets[socket.id] = socket;
     }
 
+    addTank(socket) {
+        console.log(socket);
+        this.tanks[socket.id] = new  Tank(
+            socket.id,
+            50,
+            50
+        );
+        this.sockets[socket.id] = socket;
+        socket.emit("tankConnected", this.tanks[socket.id]);
+    }
+
     removePlayer(socket) {
         //delete this.players[socket.id];
         delete this.sockets[socket.id];
     }
 
-    serializeGame(socket) {
+    tankMove(socket) {
         return { 
-            x: this.drawingBullets[socket.id].x,
-            y: this.drawingBullets[socket.id].y,
-            id: socket.id 
+            x: this.tanks[socket.id].x,
+            y: this.tanks[socket.id].y,
+            id: socket.id
         }
+    }
+
+    bullet(socket) {
+
+    }
+
+    collision(socket) {
+
     }
 }

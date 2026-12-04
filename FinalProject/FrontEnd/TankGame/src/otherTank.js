@@ -1,0 +1,115 @@
+import {
+  // Application,
+  // Asset,
+  Graphics,
+} from "pixi.js";
+// import { Drawing } from "./drawing.js";
+
+export class OtherTank {
+  mousePos = null;
+  stage = null;
+  sprite = undefined;
+
+  bullets = []; // list of graphics
+  bulletsOffs = []; // list of coordinates
+  moveDir = { x: 0, y: 0};
+  movespeed = 2;
+  playerSize = 40;
+  bulletSize = 8;
+
+  constructor(stage) {
+    this.stage = stage;
+    this.state = {
+      x: 0,
+      y: 0,
+    }
+  } 
+
+  setMousePos(mousePosition) {
+    this.mousePos = mousePosition;
+  }
+
+  initOtherTank(app, window, socket) {
+    let drawBullet = false;
+    // Initialize tank
+    this.player = new Graphics()
+      .rect(0, 0, this.playerSize, this.playerSize)
+      .fill("green");
+    this.player.position.set(300, 200);
+    this.player.pivot.set(this.playerSize / 2, this.playerSize / 2);
+    app.stage.addChild(this.player);
+    //console.log(this.player.position);
+ 
+    //socket.on("tankMoved", (data) => {
+    //  moveDir.x = data.dirX;
+    //  moveDir.y = data.dirY;
+    //});
+
+    // Bullets need to be taken care of by the server
+    
+    //let bulletSpeed = 5;
+    //let bulletCooldown = false;
+    //window.addEventListener("pointerdown", () => {
+    //  if (bulletCooldown == true) return;
+    //  if (drawBullet) {
+    //    draw.grab(app);
+    //    return;
+    //  }
+    //  let newBullet = new Graphics()
+    //    .rect(
+    //      this.player.position.x,
+    //      this.player.position.y,
+    //      this.bulletSize,
+    //      this.bulletSize,
+    //    )
+    //    .fill("green");
+    //  newBullet.pivot.set(this.bulletSize / 2, this.bulletSize / 2);
+    //  let dirVect = {
+    //    x: this.mousePos.x - this.player.position.x,
+    //    y: this.mousePos.y - this.player.position.y,
+    //  };
+    //  let angle = Math.atan2(dirVect.x, dirVect.y);
+    //  let offset = {
+    //    x: bulletSpeed * Math.sin(angle),
+    //    y: bulletSpeed * Math.cos(angle),
+    //  };
+    //  this.bullets.push(newBullet);
+    //  this.bulletsOffs.push([
+    //    offset,
+    //    [this.player.position.x, this.player.position.y],
+    //  ]);
+    //  app.stage.addChild(newBullet);
+    //  bulletCooldown = true;
+    //  window.setTimeout(() => {
+    //    bulletCooldown = false;
+    //  }, 400);
+    //});
+  }
+
+  update() {
+    // a lot of this function would actually be great to have as server code.
+    // if here
+    
+    this.player.position.set(moveDir.x, moveDir.y);
+
+    //for (let i = 0; i < this.bullets.length; i++) {
+    //  this.bullets[i].position.x += this.bulletsOffs[i][0].x;
+    //  this.bullets[i].position.y += this.bulletsOffs[i][0].y;
+    //  let bulletGlobalPos = [
+    //    this.bullets[i].position.x + this.bulletsOffs[i][1][0],
+    //    this.bullets[i].position.y + this.bulletsOffs[i][1][1],
+    //  ];
+
+    //  for (let wall of walls) {
+    //    if (
+    //      Math.abs(bulletGlobalPos[1] - wall.position.y) <= wall.height / 2 &&
+    //      Math.abs(bulletGlobalPos[0] - wall.position.x) <= wall.width / 2
+    //    ) {
+    //      app.stage.removeChild(this.bullets[i]);
+    //      this.bulletsOffs.splice(i, 1);
+    //      this.bullets.splice(i, 1);
+    //    }
+    //  }
+    //}
+  }
+}

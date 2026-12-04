@@ -34,6 +34,9 @@ class TankGameApplication extends Application {
         }
         // this.tank = new Tank();
         this.inputManager = new InputManager();
+        if (this.inputManager.isPressed("W")) {
+          this.localTank.moveY = -1;
+        }
         // set the socket
         await this.connect();
         // start gameloop immediately, though on menustate it will do literally nothing
