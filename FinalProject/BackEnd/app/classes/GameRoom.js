@@ -38,15 +38,17 @@ module.exports = class GameRoom {
         this.sockets[socket.id] = socket;
     }
 
-    addTank(socket) {
-        console.log(socket);
-        this.tanks[socket.id] = new  Tank(
+    addTank(io, socket) {
+        
+        this.tanks[socket.id] = new Tank(
             socket.id,
-            50,
-            50
+            0,
+            0 
         );
         this.sockets[socket.id] = socket;
-        console.log("This here is a tank object: " + this.tanks[socket.id]);
+        console.log("Connected tank object");
+        console.log(this.tanks[socket.id]);
+        //io.to(this.id).emit('tankConnected', this.tanks[socket.id]); 
         socket.emit("tankConnected", this.tanks[socket.id]);
     }
 

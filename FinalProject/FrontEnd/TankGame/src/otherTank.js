@@ -86,11 +86,21 @@ export class OtherTank {
     //});
   }
 
-  update() {
+  update(time) {
     // a lot of this function would actually be great to have as server code.
     // if here
-    
-    this.player.position.set(moveDir.x, moveDir.y);
+    let speed =
+      this.moveDir.x !== 0 && this.moveDir.y !== 0
+        ? this.movespeed / 1.33
+        : this.movespeed;
+
+    let projectedPos = {
+      // put speed server side
+      x: this.player.position.x + speed * this.moveDir.x * time.deltaTime,
+      y: this.player.position.y + speed * this.moveDir.y * time.deltaTime,
+    };
+
+    this.player.position.set(projectedPos.x, projectPos.y);
 
     //for (let i = 0; i < this.bullets.length; i++) {
     //  this.bullets[i].position.x += this.bulletsOffs[i][0].x;
