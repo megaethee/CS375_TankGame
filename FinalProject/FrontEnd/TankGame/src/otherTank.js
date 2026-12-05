@@ -15,15 +15,7 @@ export class OtherTank {
   moveDir = { x: 0, y: 0};
   movespeed = 2;
   playerSize = 40;
-  bulletSize = 8;
-
-  constructor(stage) {
-    this.stage = stage;
-    this.state = {
-      x: 0,
-      y: 0,
-    }
-  } 
+  bulletSize = 8; 
 
   setMousePos(mousePosition) {
     this.mousePos = mousePosition;
@@ -81,13 +73,12 @@ export class OtherTank {
     //});
   }
 
-  update(time, socket) {
+  update(app, time, data, walls) {
     // a lot of this function would actually be great to have as server code.
     // if here
-    socket.on("tankMoved", (data) => {
-      this.moveDir.x = data.dirX;
-      this.moveDir.y = data.dirY;
-    });
+    
+    this.moveDir.x = data.x;
+    this.moveDir.y = data.x; 
 
     let speed =
       this.moveDir.x !== 0 && this.moveDir.y !== 0
@@ -99,6 +90,31 @@ export class OtherTank {
       x: this.player.position.x + speed * this.moveDir.x * time.deltaTime,
       y: this.player.position.y + speed * this.moveDir.y * time.deltaTime,
     };
+    
+    for (let wall of walls) {
+      if (
+        Math.abs(this.player.y - wall.position.y) <=
+        this.playerSize / 2 + wall.height / 2
+      ) {
+        if (
+          Math.abs(projectedPos.x - wall.position.x) <=
+          this.playerSize / 2 + wall.width / 2
+        ) {
+          projectedPos.x = this.player.x;
+        }
+      }
+      if (
+        Math.abs(this.player.x - wall.position.x) <=
+        this.playerSize / 2 + wall.width / 2
+      ) {
+        if (
+          Math.abs(projectedPos.y - wall.position.y) <=
+          this.playerSize / 2 + wall.height / 2
+        ) {
+          projectedPos.y = this.player.y;
+        }
+      }
+    }
 
     this.player.position.set(projectedPos.x, projectedPos.y);
 

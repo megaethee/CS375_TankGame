@@ -60,6 +60,7 @@ module.exports = class GameRoom {
 
     tankMove(data) {
         return { 
+            id: data.id,
             x: this.tanks[data.id].x,
             y: this.tanks[data.id].y, 
         }

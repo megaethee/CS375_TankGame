@@ -9,6 +9,7 @@ let socket = null;
 let inputManager = null;
 let walls = null;
 let tempID = null;
+let tankArr = [];
 
 async function connect() { 
     // If running in development, the url argument needs to be specified since the server will listen on port 3000.
@@ -29,15 +30,14 @@ async function connect() {
 
     socket.emit("connectTank", true);
     socket.on("tankConnected", (data) => {
-      console.log(data); 
+      console.log(data);  
       tempID = data.id;
+      start();
     //tank.playerID = data.id;
-    });
-    start();
+    }); 
 }
 
-async function start() {
-  let tankArr = [];
+async function start() { 
   // Create a new application
   const app = new Application();
 
@@ -67,31 +67,31 @@ async function start() {
   }
      
   // Tank
-  const tank = new Tank();
-  tank.initTank(app, window, socket);
-  tank.playerID = tempID;
-  console.log(tank.playerID); 
+  tankArr[tempID] = new Tank();
+  tankArr[tempID].playerID = tempID;
+  tankArr[tempID].initTank(app, window, socket); 
+  console.log(tankArr[tempID].playerID); 
   
   //console.log(tank.playerID);
   socket.on("createOther", (data) => { 
     if (data.id !== socket.id) {
-      console.log("Creating other tank");
+      console.log("Creating other tank");  
       tankArr[data.id] = new OtherTank();
-      tankArr[data.id].initOtherTank(app, window, socket);
+      tankArr[data.id].initOtherTank(app, window, socket); 
     }
   });
+  console.log(tankArr);
  
   // Listen for animate update
  
   //socket.on("mouseMoved", (data) => {
   //})
   app.ticker.add((time) => {  
-    tank.update(app, walls, time);
-    
-    for (const idTank in tankArr) {
-      console.log(idTank);
-      tankArr[idTank].update(time, socket);
-    }
+    //tank.update(app, walls, time); 
+    socket.on("tankMoved", (data) => { 
+      data.id;
+      tankArr[data.id].update(app, time, data, walls);
+    }) 
   });
 }
 

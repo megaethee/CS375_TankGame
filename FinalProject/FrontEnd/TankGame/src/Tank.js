@@ -9,7 +9,7 @@ export class Tank {
   mousePos = null;
   stage = null;
   sprite = undefined;
-
+  moveDir = { x: 0, y: 0 };
   bullets = []; // list of graphics
   bulletsOffs = []; // list of coordinates 
   movespeed = 2;
@@ -49,7 +49,7 @@ export class Tank {
       //  drawBullet = !drawBullet;
       //}
       
-      socket.emit("tankMovement", this.moveDir);
+      socket.emit("tankMovement", { id: this.playerID, moveDir: this.moveDir });
     });
     window.addEventListener("keyup", (keypress) => {
       if (
@@ -65,7 +65,7 @@ export class Tank {
         this.moveDir.x = 0;
       }
       
-      socket.emit("tankMovement", this.moveDir);
+      socket.emit("tankMovement", { id: this.playerID, moveDir: this.moveDir });
     });
     
     // Don't need a socket.on in this case, only need the socket.on from other players to send to otherTanks
@@ -113,7 +113,7 @@ export class Tank {
     //});
   }
 
-  update(app, walls, time) {
+  update(app, time, data, walls) {
     // a lot of this function would actually be great to have as server code.
     // if here
     let speed =
