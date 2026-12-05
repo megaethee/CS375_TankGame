@@ -34,17 +34,12 @@ export class OtherTank {
     // Initialize tank
     this.player = new Graphics()
       .rect(0, 0, this.playerSize, this.playerSize)
-      .fill("green");
+      .fill("red");
     this.player.position.set(300, 200);
     this.player.pivot.set(this.playerSize / 2, this.playerSize / 2);
     app.stage.addChild(this.player);
     //console.log(this.player.position);
  
-    //socket.on("tankMoved", (data) => {
-    //  moveDir.x = data.dirX;
-    //  moveDir.y = data.dirY;
-    //});
-
     // Bullets need to be taken care of by the server
     
     //let bulletSpeed = 5;
@@ -86,9 +81,14 @@ export class OtherTank {
     //});
   }
 
-  update(time) {
+  update(time, socket) {
     // a lot of this function would actually be great to have as server code.
     // if here
+    socket.on("tankMoved", (data) => {
+      this.moveDir.x = data.dirX;
+      this.moveDir.y = data.dirY;
+    });
+
     let speed =
       this.moveDir.x !== 0 && this.moveDir.y !== 0
         ? this.movespeed / 1.33
@@ -100,7 +100,7 @@ export class OtherTank {
       y: this.player.position.y + speed * this.moveDir.y * time.deltaTime,
     };
 
-    this.player.position.set(projectedPos.x, projectPos.y);
+    this.player.position.set(projectedPos.x, projectedPos.y);
 
     //for (let i = 0; i < this.bullets.length; i++) {
     //  this.bullets[i].position.x += this.bulletsOffs[i][0].x;

@@ -50,6 +50,7 @@ module.exports = class GameRoom {
         console.log(this.tanks[socket.id]);
         //io.to(this.id).emit('tankConnected', this.tanks[socket.id]); 
         socket.emit("tankConnected", this.tanks[socket.id]);
+        io.to(this.id).emit("createOther", this.tanks[socket.id]);
     }
 
     removePlayer(socket) {
@@ -57,11 +58,10 @@ module.exports = class GameRoom {
         delete this.sockets[socket.id];
     }
 
-    tankMove(socket) {
+    tankMove(data) {
         return { 
-            x: this.tanks[socket.id].x,
-            y: this.tanks[socket.id].y,
-            id: socket.id
+            x: this.tanks[data.id].x,
+            y: this.tanks[data.id].y, 
         }
     }
 

@@ -63,9 +63,9 @@ function naiveGameLoop(gameCode, socket, data) {
 
         //for (const game in games[gameCode]) {
            //game.update();
-        //games[gameCode].tanks[socket.id].dirX = data.x;
-        //games[gameCode].tanks[socket.id].dirY = data.y;
-        //io.to(gameCode).emit('tankMoved', games[gameCode].tankMove(socket)); 
+        games[gameCode].tanks[data.id].dirX = data.x;
+        games[gameCode].tanks[data.id].dirY = data.y;
+        io.to(gameCode).emit('tankMoved', games[gameCode].tankMove(data)); 
         //}
 
         // Blindly blast state to everyone
@@ -90,12 +90,12 @@ io.on("connection", (socket) => {
     console.log(games); 
 
     socket.on("connectTank", (data) => {
-        games[gameCode].addTank(io, socket);
+        games[gameCode].addTank(io, socket, data);
     });
 
-    //socket.on("tankMovement", (data) => {
-    //    naiveGameLoop(gameCode, socket, data);
-    //})
+    socket.on("tankMovement", (data) => {
+        naiveGameLoop(gameCode, socket, data);
+    })
     // example custom event foo taking data from client
    socket.on("foo", (data) => {
         console.log(data);

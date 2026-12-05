@@ -11,13 +11,12 @@ export class Tank {
   sprite = undefined;
 
   bullets = []; // list of graphics
-  bulletsOffs = []; // list of coordinates
-  moveDir = { x: 0, y: 0};
+  bulletsOffs = []; // list of coordinates 
   movespeed = 2;
   playerSize = 40;
   bulletSize = 8;
 
-  playerID = null; 
+  playerID = null;  
 
   setMousePos(mousePosition) {
     this.mousePos = mousePosition;
@@ -50,7 +49,7 @@ export class Tank {
       //  drawBullet = !drawBullet;
       //}
       
-      //socket.emit("tankMovement", this.moveDir);
+      socket.emit("tankMovement", this.moveDir);
     });
     window.addEventListener("keyup", (keypress) => {
       if (
@@ -66,7 +65,7 @@ export class Tank {
         this.moveDir.x = 0;
       }
       
-      //socket.emit("tankMovement", this.moveDir);
+      socket.emit("tankMovement", this.moveDir);
     });
     
     // Don't need a socket.on in this case, only need the socket.on from other players to send to otherTanks

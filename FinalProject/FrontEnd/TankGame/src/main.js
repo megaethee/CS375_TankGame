@@ -73,11 +73,13 @@ async function start() {
   console.log(tank.playerID); 
   
   //console.log(tank.playerID);
-  //socket.on("tankConnected", (data) => {
-  //  //if (data.id !== socket.id);
-  //  tankArr[data.id] = new OtherTank();
-  //  tankArr[data.id].initOtherTank(app, window, socket);
-  //});
+  socket.on("createOther", (data) => { 
+    if (data.id !== socket.id) {
+      console.log("Creating other tank");
+      tankArr[data.id] = new OtherTank();
+      tankArr[data.id].initOtherTank(app, window, socket);
+    }
+  });
  
   // Listen for animate update
  
@@ -85,13 +87,11 @@ async function start() {
   //})
   app.ticker.add((time) => {  
     tank.update(app, walls, time);
-    //console.log(tank.moveDir.x);
-
-    //socket.on("tankMoved", (data) => {
-    //  tankArr[data.id].moveDir.x = data.dirX;
-    //  tankArr[data.id].moveDir.y = data.dirY;
-    //  tankArr[data.id].update();
-    //}); 
+    
+    for (const idTank in tankArr) {
+      console.log(idTank);
+      tankArr[idTank].update(time, socket);
+    }
   });
 }
 
