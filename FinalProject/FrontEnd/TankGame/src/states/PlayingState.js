@@ -17,6 +17,11 @@ export class PlayingState extends GameState {
         tankGameApp.socket.on("gameState", (state) => {
             console.log("Game state received: ");
             console.log(state);
+            for(const [id, playerData] of Object.entries(state.players)) {
+                if(!tankGameApp.players[id]){
+                    tankGameApp.addPlayer(playerData);
+                }
+            }
         })
     }
     // draw everyone

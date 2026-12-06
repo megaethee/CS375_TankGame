@@ -69,18 +69,18 @@ class TankGameApplication extends Application {
         ? io("http://localhost:3000")
         : io(); // accesses port 8000
       this.socket.on("connect", () => {
-        console.log(`client ${this.socket.id} connected`); 
+        console.log(`client ${this.socket.id} connected`);
+        this.localPlayerId = this.socket.id;
       })
     }
     createGameWorld() {
-      //makes and displays content in app.stage, starting with walls then the player's tank.
+      // makes and displays content in app.stage, starting with walls then the player's tank.
       this.setWalls();
-      this.localPlayerId = this.socket.id;
-      this.addPlayer(playerId);
     }
+    // given a playerId, make a Tank that can be added to the stage
     addPlayer(playerId) {
       if(!this.players[playerId]) {
-        const tank = new Tank();
+        const tank = new Tank(this.stage); // not doing much rn
         const tankSprite = tank.createSprite();
         this.players[playerId] = tank;
         this.stage.addChild(tankSprite);
