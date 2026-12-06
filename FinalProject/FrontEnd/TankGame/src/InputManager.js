@@ -60,6 +60,9 @@ export class InputManager {
         })
     }
 
+    // this may be useful if we ever decide we want to send the keypress data directly to server
+    // but server rn just uses directional vectors so I have no use for this
+    // if we added a menu button or a switch weapon button or something, then this may be useful.
     getInputState() {
         return {
             w: this.keyboardState['w'],
@@ -69,11 +72,6 @@ export class InputManager {
         }
     }
 
-
-    // truth is I like this better than getInputState()
-    // but getInputState will be a little better for retrieving all inputs we care about (eventually adding)
-    // mouseclicks/shooting and what not.
-    // so I'm leaving this here. We can compare the two at a later time.
     getDirectionalInputVector() {
         let keysPressed = this.isPressed();
         let x = 0, y = 0;
