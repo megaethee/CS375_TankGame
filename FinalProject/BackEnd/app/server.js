@@ -63,16 +63,16 @@ function render() {
 
 function naiveGameLoop(gameCode) {    
     // THE NAIVE LOOP: Just fire every 16ms (~60fps) blindly
-    setInterval(() => {
-
-        for (const game in games[gameCode]) {
-           game.update();
-           io.to(gameCode).emit('updatePlayers', game.serializeGame());
+    let interval = setInterval(() => {
+        const game = games[gameCode];
+        game.update();
+        io.to(gameCode).emit('gameState', game.serializeGame());
         //    game.render();
-        }
 
         // Blindly blast state to everyone
-        io.emit('updatePlayers', this.serializeGame());
+        // i have not put much thought into serializeGame... it might not be the best way to implement this stuff. The professor didn't love it.
+        // personally I feel it can be made to work but I understand if people don't want to make something like this.
+        // just know, it came from https://github.com/vzhou842/example-.io-game/blob/d8ee37fa5a4307cdf1a5e683e2b434fc5b4df9a2/src/server/game.js#L100
     }, 1000 / 60);
 }
 
@@ -95,6 +95,34 @@ io.on("connection", (socket) => {
     // broadcast the state of all players to everyone so they get the new player
     // so clients can render.
     // io.to(gameCode).emit("updatePlayers", Object.values(games[gameCode].players).serializeForUpdate())
+
+    socket.on("startGame", () => {
+        const game = games[gameCode]
+        if(!game.running) {
+            game.startGameLoop(io);
+        }
+    });
+
+    socket.on("movementInput", (moveVector) => {
+        games[gameCode].handleDirectionInput(socket.id, moveVector);
+        // leaving this here to illustrate what's happening when people move.
+        // const player = games[gameCode].players[socket.id];
+        // if(!player) {
+        //     return
+        // }
+        // player.direction.x = moveVector.x;
+        // player.direction.y = moveVector.y;
+        // handleDirection effectively does the above.
+        // then on next frame in update, this info is used to change player position
+
+        // this code below applies to if the server were to store all inputs for all players.
+        // let moveX = 0; moveY = 0;
+        // if (this.input.up) moveY += 1;
+        // if (this.input.down) moveY -= 1;
+        // if (this.input.left) moveX -= 1;
+        // if (this.input.right) moveX += 1;
+        // games[gameCode].update();
+    })
 
     socket.on("shoot", (playerObj) => {
         // shoot button has been pressed
