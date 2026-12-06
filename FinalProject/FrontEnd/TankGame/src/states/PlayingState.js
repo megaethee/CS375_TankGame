@@ -2,11 +2,22 @@ import { GameState } from "./GameState";
 
 
 export class PlayingState extends GameState {
+    // It's inefficient to have to send movement events everytime a key is pressed
+    // If someone holds a button down, we'd have to send a tick every 16ms the button is held.
+    // Instead, PlayingState can keep track of everytime a move input changes.
+    lastMovement = {
+        x: 0,
+        y: 0
+    };
     // create walls
     // create local tank
     // create remote tanks
     enter(tankGameApp){
-        // I put a function in TankGameApplication.js that should be called here.
+        tankGameApp.createGameWorld();
+        tankGameApp.socket.on("gameState", (state) => {
+            console.log("Game state received: ");
+            console.log(state);
+        })
     }
     // draw everyone
     // what key is currently pressed?
@@ -14,16 +25,19 @@ export class PlayingState extends GameState {
     // assign direction to player
     // assign speed to player, moveX and moveY probably?
     update(tankGameApp, time){
-        // 
-        for(const player of Object.values(tankGameApp.players)) {
-            player.update();
+        // things that should happen on every frame.
+        // 1. check key presses each frame
+        const currentMovement = tankGameApp.inputManager.getDirectionalInputVector();
+        // 2. only send input changes. much simpler with vectors.
+        //      NOTE: JSON.stringify() is important so we can actually evaluate these objects for changes.
+        // if(JSON.stringify(this.lastMovement) !== JSON.stringify(currentMovement)) {
+        if(currentMovement.x != this.lastMovement.x || currentMovement.y != this.lastMovement.y) {
+            tankGameApp.socket.emit("movementInput", {
+                move: currentMovement,
+            });
+            this.lastMovement = currentMovement;
         }
+        // 3. wait for the server to simulate this movement on the next frame.
     }
     exit(){}
-
-    handleInput(app) {
-        if(app.inputManager.isPressed()){
-
-        }
-    }
 }
