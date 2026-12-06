@@ -129,6 +129,16 @@ export class Tank {
     });
   }
 
+  updateState(serverData) {
+    // move the character
+    this.state.x = serverData.x;
+    this.state.y = serverData.y;
+  }
+
+  renderPlayer(interpolationAlpha=null) {
+    this.sprite.position.set(this.state.x, this.state.y)
+  }
+
   update(app, walls, time) {
     // a lot of this function would actually be great to have as server code.
     // if here
