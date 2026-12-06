@@ -33,6 +33,8 @@ module.exports = class Player extends MovableObject{
         )
 
         this.socketId = socketId;
+        
+        // considering removing these.
         this.turnRate = turnRate;
         this.accel = accel;
         this.size = 40
@@ -40,29 +42,46 @@ module.exports = class Player extends MovableObject{
         this.playerData = new PlayerData(playerName);
         this.playerConfig = new PlayerConfig(playerSettings);
         
-
-        this.input = {
-          forward: false,
-          backward: false,
-          turnLeft: false,
-          turnRight: false,
-          firing: false
-        };
+        // player input state
+        // this.input = {
+        //   up: false,
+        //   down: false,
+        //   left: false,
+        //   right: false,
+        //   firing: false
+        // };
+        // instead of storing player inputs, we could store the directional input vector.
+        // directional input vector. 
+        this.direction = {
+          x: 0,
+          y: 0
+        }
     }
 
   update(dt) {
-    // 1. move using current (pre-input) step speed and direction
-    this.updatePosition(dt);
+    let speed =
+      this.direction.x !== 0 && this.direction.y !== 0
+        ? this.speed / 1.33
+        : this.speed;
+    // compute the directional input vectors
+    // let moveX = 0; moveY = 0;
+    // if (this.input.up) moveY += 1;
+    // if (this.input.down) moveY -= 1;
+    // if (this.input.left) moveX -= 1;
+    // if (this.input.right) moveX += 1;
+    // now move the player 
+    this.x += this.direction.x * speed * dt;
+    this.y += this.direction.y * speed * dt;
     // 2. integrate velocity after updating position.
     // new velocity is old velocity + accel * dt
-    this.speed += this.accel * dt;
-    this.direction += this.turnRate * dt; 
+    // this.speed += this.accel * dt;
+    // this.direction += this.turnRate * dt; 
 
     
     // would be place to modify score, create bullets, modify hp
     // Make sure the player stays in bounds
-    this.x = Math.max(0, Math.min(Constants.MAP_SIZE, this.x));
-    this.y = Math.max(0, Math.min(Constants.MAP_SIZE, this.y));
+    // this.x = Math.max(0, Math.min(Constants.MAP_SIZE, this.x));
+    // this.y = Math.max(0, Math.min(Constants.MAP_SIZE, this.y));
   }
   
   serializeForUpdate() {
