@@ -56,15 +56,7 @@ module.exports = class GameRoom {
     removePlayer(socket) {
         //delete this.players[socket.id];
         delete this.sockets[socket.id];
-    }
-
-    tankMove(data) {
-        return { 
-            id: data.id,
-            x: this.tanks[data.id].x,
-            y: this.tanks[data.id].y, 
-        }
-    }
+    } 
 
     bullet(socket) {
 

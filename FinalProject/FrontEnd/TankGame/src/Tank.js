@@ -113,7 +113,7 @@ export class Tank {
     //});
   }
 
-  update(app, time, data, walls) {
+  update(app, time, walls) {
     // a lot of this function would actually be great to have as server code.
     // if here
     let speed =
@@ -152,6 +152,7 @@ export class Tank {
       }
     }
     this.player.position.set(projectedPos.x, projectedPos.y);
+    //console.log("Current player position: " + this.player.position);
 
     //for (let i = 0; i < this.bullets.length; i++) {
     //  this.bullets[i].position.x += this.bulletsOffs[i][0].x;

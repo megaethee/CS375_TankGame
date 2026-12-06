@@ -21,7 +21,7 @@ export class OtherTank {
     this.mousePos = mousePosition;
   }
 
-  initOtherTank(app, window, socket) {
+  initOtherTank(app) {
     let drawBullet = false;
     // Initialize tank
     this.player = new Graphics()
@@ -73,12 +73,13 @@ export class OtherTank {
     //});
   }
 
-  update(app, time, data, walls) {
+  update(time, data) {
     // a lot of this function would actually be great to have as server code.
     // if here
     
-    this.moveDir.x = data.x;
-    this.moveDir.y = data.x; 
+    this.moveDir.x = data.dirX;
+    this.moveDir.y = data.dirY; 
+    console.log(this.moveDir.x);
 
     let speed =
       this.moveDir.x !== 0 && this.moveDir.y !== 0
@@ -87,36 +88,12 @@ export class OtherTank {
 
     let projectedPos = {
       // put speed server side
-      x: this.player.position.x + speed * this.moveDir.x * time.deltaTime,
-      y: this.player.position.y + speed * this.moveDir.y * time.deltaTime,
-    };
-    
-    for (let wall of walls) {
-      if (
-        Math.abs(this.player.y - wall.position.y) <=
-        this.playerSize / 2 + wall.height / 2
-      ) {
-        if (
-          Math.abs(projectedPos.x - wall.position.x) <=
-          this.playerSize / 2 + wall.width / 2
-        ) {
-          projectedPos.x = this.player.x;
-        }
-      }
-      if (
-        Math.abs(this.player.x - wall.position.x) <=
-        this.playerSize / 2 + wall.width / 2
-      ) {
-        if (
-          Math.abs(projectedPos.y - wall.position.y) <=
-          this.playerSize / 2 + wall.height / 2
-        ) {
-          projectedPos.y = this.player.y;
-        }
-      }
-    }
+      x: 300 + this.moveDir.x,
+      y: 200 + this.moveDir.y, 
+    }; 
 
     this.player.position.set(projectedPos.x, projectedPos.y);
+    //console.log("Other player position: " + this.player.position);
 
     //for (let i = 0; i < this.bullets.length; i++) {
     //  this.bullets[i].position.x += this.bulletsOffs[i][0].x;

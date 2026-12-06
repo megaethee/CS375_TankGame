@@ -67,30 +67,35 @@ async function start() {
   }
      
   // Tank
-  tankArr[tempID] = new Tank();
-  tankArr[tempID].playerID = tempID;
-  tankArr[tempID].initTank(app, window, socket); 
-  console.log(tankArr[tempID].playerID); 
+  const tank = new Tank();
+  tank.playerID = tempID;
+  tank.initTank(app, window, socket); 
+  console.log(tank.playerID); 
   
   //console.log(tank.playerID);
   socket.on("createOther", (data) => { 
     if (data.id !== socket.id) {
       console.log("Creating other tank");  
       tankArr[data.id] = new OtherTank();
-      tankArr[data.id].initOtherTank(app, window, socket); 
+      tankArr[data.id].initOtherTank(app); 
     }
-  });
-  console.log(tankArr);
+    console.log(tankArr);
+  }); 
  
   // Listen for animate update
  
   //socket.on("mouseMoved", (data) => {
   //})
   app.ticker.add((time) => {  
+    tank.update(app, time, walls);
+
     //tank.update(app, walls, time); 
-    socket.on("tankMoved", (data) => { 
-      data.id;
-      tankArr[data.id].update(app, time, data, walls);
+    socket.on("tankMoved", (data) => {   
+      if (data.id !== socket.id) {
+        //console.log("Moving tank: " + data.id);
+        tankArr[data.id].update(time, data); 
+        //tankArr[data.id].player.position.set((300 + data.x), (200 + data.y));
+      }
     }) 
   });
 }

@@ -99,7 +99,9 @@ io.on("connection", (socket) => {
         games[gameCode].tanks[data.id].dirX = data.moveDir.x;
         //console.log(games[gameCode].tanks[data.id].dirX);
         games[gameCode].tanks[data.id].dirY = data.moveDir.y;
-        io.to(gameCode).emit('tankMoved', games[gameCode].tankMove(data));  
+        io.to(gameCode).emit('tankMoved', games[gameCode].tanks[data.id]);  
+        //socket.emit('tankMoved', games[gameCode].tankMove(data));
+        //console.log(games[gameCode].tankMove(data).x);
         //naiveGameLoop(gameCode, data);
     })
     // example custom event foo taking data from client
