@@ -1,11 +1,11 @@
 const { makeid, timestamp } = require("../shared/utils.js");
+const { firstMap } = require("./maps/FirstMap.js");
 const Player = require("./Player");
 const gameSettings = {
   defaultSpeed: 3,
   defaultSize: 6,
 //   defaultZoom: 1.5,
-  worldWidth: 5000,
-  worldHeight: 5000,
+
 };
 // Game knows nothing about socket.io events. server.js currently glues it to socket.io events.
 module.exports = class Game {
@@ -21,6 +21,7 @@ module.exports = class Game {
         this.sockets = {};
         this.players = {}; // k: socket.id. v: player
         this.bullets = [];
+        this.gameMap = firstMap;
         
         this.lastUpdateTime = null;
         this.running = false; // active game running
@@ -45,7 +46,8 @@ module.exports = class Game {
         const dt = (now - this.lastUpdateTime);
         this.lastUpdateTime = now;
         for (const player of Object.values(this.players)) {
-            player.update(dt);
+            this.movePlayer(player, dt);
+
         }
 
         for (const bullet of this.bullets) {
@@ -59,13 +61,54 @@ module.exports = class Game {
         // - check if anyone has died.
     }
 
+    movePlayer(player, deltaTime) {
+        let speed =
+            player.direction.x !== 0 && player.direction.y !== 0
+                ? player.speed / 1.33
+                : player.speed;
+        // calculate projected pos
+        let projectedPos = {
+            x: player.x + (speed * deltaTime * player.direction.x),
+            y: player.y + (speed * deltaTime * player.direction.y)
+        }
+        // resolve wall collisions
+        for (let wall of this.gameMap.walls) {
+            if (
+                Math.abs(player.y - wall.y) <=
+                player.size / 2 + wall.height / 2
+            ) {
+                if (
+                    Math.abs(projectedPos.x - wall.x) <=
+                    player.size / 2 + wall.width / 2
+                ) {
+                projectedPos.x = player.x;
+                }
+            }
+            if (
+                Math.abs(player.x - wall.x) <=
+                player.size / 2 + wall.width / 2
+            ) {
+                if (
+                Math.abs(projectedPos.y - wall.y) <=
+                player.size / 2 + wall.height / 2
+                ) {
+                projectedPos.y = player.y;
+                }
+            }
+        }
+        // now we actually change the player's position
+        player.x = projectedPos.x;
+        player.y = projectedPos.y;
+        
+    }
+
     addPlayer(socket) {
         console.log(socket);
         this.players[socket.id] = new Player(
             socket.id,
             // random starting positions for now
-            Math.random() * gameSettings.worldWidth,
-            Math.random() * gameSettings.worldHeight,
+            Math.random() * this.gameMap.width,
+            Math.random() * this.gameMap.height,
         );
         this.sockets[socket.id] = socket;
     }
@@ -82,7 +125,7 @@ module.exports = class Game {
         this.lastUpdateTime = performance.now() / 1000;
         this.interval = setInterval(() => {
             this.update();
-            io.to(this.id).emit('gameState', game.serializeGame());
+            io.to(this.id).emit('gameState', this.serializeGame());
 
             // Blindly blast state to everyone
             // i have not put much thought into serializeGame... it might not be the best way to implement this stuff. The professor didn't love it.
@@ -100,7 +143,8 @@ module.exports = class Game {
     serializeGame() {
         return {
             players: this.players,
-            bullets: this.bullets
+            bullets: this.bullets,
+            map: this.gameMap,
         }
     }
 }
