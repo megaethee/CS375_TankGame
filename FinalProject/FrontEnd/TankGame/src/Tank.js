@@ -111,7 +111,7 @@ export class Tank {
     //    bulletCooldown = false;
     //  }, 400);
     //});
-  }
+  } 
 
   update(app, time, walls) {
     // a lot of this function would actually be great to have as server code.

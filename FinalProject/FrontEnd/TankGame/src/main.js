@@ -29,7 +29,7 @@ async function connect() {
     //  socket = io("http://localhost:5173");
     //}); 
 
-    socket.emit("connectTank", true);
+    socket.emit("connectTank");
     socket.on("tankConnected", (data) => {
       console.log(data);  
       tempID = data.id;
@@ -72,6 +72,8 @@ async function start() {
   tank.playerID = tempID;
   tank.initTank(app, window, socket); 
   console.log(tank.playerID); 
+
+  socket.emit("checkOthers", tank.playerID);
   
   //console.log(tank.playerID);
   socket.on("createOther", (data) => { 

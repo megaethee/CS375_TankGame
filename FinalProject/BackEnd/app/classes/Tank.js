@@ -3,5 +3,6 @@ module.exports = class Tank {
     this.id = id;
     this.dirX = dirX;
     this.dirY = dirY;
+    //this.curPos = curPos;
   }
 }

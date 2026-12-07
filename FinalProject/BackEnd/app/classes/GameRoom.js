@@ -33,7 +33,7 @@ module.exports = class GameRoom {
         this.drawingBullets[socket.id] = new DrawingBullet(
             socket.id,
             1,
-            1
+            1, 
         );
         this.sockets[socket.id] = socket;
     }
@@ -43,14 +43,23 @@ module.exports = class GameRoom {
         this.tanks[socket.id] = new Tank(
             socket.id,
             0,
-            0 
+            0, 
         );
         this.sockets[socket.id] = socket;
         console.log("Connected tank object");
         console.log(this.tanks[socket.id]);
-        //io.to(this.id).emit('tankConnected', this.tanks[socket.id]); 
+        
         socket.emit("tankConnected", this.tanks[socket.id]);
         io.to(this.id).emit("createOther", this.tanks[socket.id]);
+    }
+
+    checkTanks(io, id) { 
+        for (const tank in this.tanks) {
+            //console.log("This here is a tank thing: " + tank);
+            if (id !== tank) {
+                io.to(this.id).emit("createOther", this.tanks[tank]);
+            }
+        }
     }
 
     removePlayer(socket) {
