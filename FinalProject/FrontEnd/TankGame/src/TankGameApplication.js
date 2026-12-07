@@ -138,6 +138,7 @@ async function start() {
   walls = [topwall, leftwall, rightwall, bottomwall];
   for (let wall of walls) {
     wall.pivot.set(wall.width / 2, wall.height / 2);
+    console.log(wall.position);
     app.stage.addChild(wall);
   }
 

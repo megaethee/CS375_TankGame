@@ -27,9 +27,7 @@ class MovableObject {
     return Math.sqrt(dx * dx + dy * dy);
   }
 
-  setDirection(dir) {
-    this.direction = dir;
-  }
+  
   // likely not keeping this. Provides another unique field to test with.
   getRandomColor() {
     const r = Math.floor(Math.random() * 200) + 50;

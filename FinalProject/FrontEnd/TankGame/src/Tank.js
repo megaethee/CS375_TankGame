@@ -130,7 +130,7 @@ export class Tank {
   }
 
   updateState(serverData) {
-    // move the character
+    // you can combine this and renderPlayer into one update function.
     this.state.x = serverData.x;
     this.state.y = serverData.y;
   }

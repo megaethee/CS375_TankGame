@@ -22,7 +22,8 @@ export class InputManager {
             position: {
                 x: 0,
                 y: 0
-            }
+            },
+            firing: false,
         }
         this.gameKeyboardMapping = {
             direction: {
@@ -51,7 +52,18 @@ export class InputManager {
                 this.keyboardState[event.key] = false;
             }
         });
-        // needs to listen for mouse clicks too
+
+        window.addEventListener("pointerdown", () => {
+            this.mouseState.firing = true;
+        })
+        window.addEventListener("pointerup", () => {
+            this.mouseState.firing = false;
+        })
+        window.addEventListener("pointerMove", (event) => {
+            this.mouseState.position.x = event.clientX;
+            this.mouseState.position.y = event.clientY;
+        })
+
     }
     isPressed() {
         // return any key that is pressed down.

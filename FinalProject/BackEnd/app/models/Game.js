@@ -50,6 +50,11 @@ module.exports = class Game {
 
         }
 
+        // move the bullets
+        // check if any bullets have hit the wall
+        // check if any bullets hit a player
+        // both of these scenarios mean the bullet must disappear in the next frame.
+
         for (const bullet of this.bullets) {
             // should bullet be destroyed?
             bullet.update(dt);
