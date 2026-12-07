@@ -27,7 +27,7 @@ export class OtherTank {
     this.player = new Graphics()
       .rect(0, 0, this.playerSize, this.playerSize)
       .fill("red");
-    this.player.position.set(300, 200);
+    this.player.position.set(pos.x, pos.y);
     this.player.pivot.set(this.playerSize / 2, this.playerSize / 2);
     app.stage.addChild(this.player);
     //console.log(this.player.position); 

@@ -48,8 +48,8 @@ export class Tank {
       //if (["e", "E"].includes(keypress.key)) {
       //  drawBullet = !drawBullet;
       //}
-      
-      socket.emit("tankMovement", { id: this.playerID, moveDir: this.moveDir });
+     
+      socket.emit("tankMovement", { id: this.playerID, moveDir: this.moveDir, pos: {x: this.player.position.x, y: this.player.position.y} });
     });
     window.addEventListener("keyup", (keypress) => {
       if (
@@ -65,7 +65,7 @@ export class Tank {
         this.moveDir.x = 0;
       }
       
-      socket.emit("tankMovement", { id: this.playerID, moveDir: this.moveDir });
+      socket.emit("tankMovement", { id: this.playerID, moveDir: this.moveDir, pos: {x: this.player.position.x, y: this.player.position.y} });
     });
     
     // Don't need a socket.on in this case, only need the socket.on from other players to send to otherTanks

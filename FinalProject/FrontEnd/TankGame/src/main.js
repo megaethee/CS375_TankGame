@@ -80,7 +80,7 @@ async function start() {
     if (data.id !== socket.id) {
       console.log("Creating other tank");  
       tankArr[data.id] = new OtherTank();
-      tankArr[data.id].initOtherTank(app); 
+      tankArr[data.id].initOtherTank(app, data.curPos); 
     }
     console.log(tankArr);
   });
@@ -90,8 +90,7 @@ async function start() {
         //console.log("Moving tank: " + data.id);
         otherDataID = data.id;
         tankArr[data.id].moveDir.x = data.dirX; 
-        tankArr[data.id].moveDir.y = data.dirY;
-        //tankArr[data.id].player.position.set((300 + data.x), (200 + data.y));
+        tankArr[data.id].moveDir.y = data.dirY; 
       }
   });  
   // Listen for animate update

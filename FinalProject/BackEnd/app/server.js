@@ -101,7 +101,8 @@ io.on("connection", (socket) => {
         //console.log(data.moveDir.x);
         
         games[gameCode].tanks[data.id].dirX = data.moveDir.x; 
-        games[gameCode].tanks[data.id].dirY = data.moveDir.y;
+        games[gameCode].tanks[data.id].dirY = data.moveDir.y; 
+        games[gameCode].tanks[data.id].curPos = data.pos;
         //games[gameCode].tanks[data.id].curPos = data.curPos;
         io.to(gameCode).emit('tankMoved', games[gameCode].tanks[data.id]);   
     });
