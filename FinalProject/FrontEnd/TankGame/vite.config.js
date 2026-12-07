@@ -6,8 +6,22 @@ export default defineConfig({
     outDir: "../Backend/app/public/build/",
     emptyOutDir: true,
   },
+  
   server: {
     port: 5173, // for some reason, 8080 stopped working in firefox upon switching to javascript.
-    open: true,
+    open: "/",
+    proxy: {
+      "/backend" : {
+        target: 'http://localhost:3000',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/backend/, ""),
+      }
+    }
+    // proxy: {
+    //   '/game': {
+    //     target: 'http://localhost:3000',
+    //     changeOrigin: true
+    //   }
+    // },
   },
 });

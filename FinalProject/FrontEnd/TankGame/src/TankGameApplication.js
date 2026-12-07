@@ -4,6 +4,7 @@ import { Tank } from "./Tank.js";
 import { InputManager } from "./InputManager.js";
 // I installed socket.io-client to FrontEnd/TankGame/.
 import { io } from "socket.io-client";
+import { LobbyState } from "./states/LobbyState.js";
 
 
 // several decisions about this class came from trying to emanate structures and ideas from
@@ -19,7 +20,8 @@ class TankGameApplication extends Application {
     players = {}; // k: socketid. v: Graphics
     socket = null; // socket for this client
     inputManager = null;
-    currentState = null
+    currentState = null;
+    gameCode = null;
     // I haven't found a good use for a constructor yet...
     // these four functions are what really give this class its identity.
     async init () {
@@ -36,11 +38,11 @@ class TankGameApplication extends Application {
         this.inputManager = new InputManager();
         // set the socket
         await this.connect();
-        // start gameloop immediately, though on menustate it will do literally nothing
+        // start gameloop immediately, though on lobbystate it will do literally nothing
         // still. if we don't start it here, we run into scenarios where a client has connected
         // with a game but the pixijs gameloop isn't ticking.
         this.gameLoop();
-        this.changeState(new MenuState());
+        this.changeState(new LobbyState());
     }
 
     changeState(newState) {
@@ -66,12 +68,22 @@ class TankGameApplication extends Application {
       // If running in development, the url argument needs to be specified since the server will listen on port 3000.
       // but when express serves everything, we don't need to specify the url.
       this.socket = import.meta.env.DEV
-        ? io("http://localhost:3000")
+        ? io("http://localhost:3000", {
+          withCredentials: true
+        })
         : io(); // accesses port 8000
       this.socket.on("connect", () => {
         console.log(`client ${this.socket.id} connected`);
         this.localPlayerId = this.socket.id;
       })
+      if (import.meta.env.DEV) {
+        this.socket.on("disconnecting", () => {
+          console.log(`client ${this.socket.id} is leaving`);
+          if (localStorage.getItem("gameCode")) {
+            localStorage.removeItem("gameCode");
+          }
+        })
+      }
     }
     createGameWorld() {
       // makes and displays content in app.stage, starting with walls then the player's tank.

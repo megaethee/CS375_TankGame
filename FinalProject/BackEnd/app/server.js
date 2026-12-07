@@ -3,14 +3,27 @@
 */
 
 const express = require("express");
+const cors = require("cors");
 const { createServer } = require("node:http");
 const { Server } = require("socket.io");
 
 const app = express();
 // set up public client folder
 app.use(express.static("public"));
+app.use(cors({
+  origin: 'http://localhost:5173',
+  credentials: true,
+  allowEIO3: true,
+  methods: ["GET", "POST"]
+}));
 const server = createServer(app);
-const io = new Server(server);
+const io = new Server(server, {
+    cors: {
+        origin: "http://localhost:5173",
+        methods: ["GET", "POST"],
+        credentials: true,
+    }
+});
 const path = require('path');
 // const PlayerConfig = require("./models/PlayerConfig");
 // const PlayerData = require("./models/PlayerData");
