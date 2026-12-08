@@ -99,6 +99,7 @@ async function start() {
      
     for (const otherTank in tankArr) { 
       //console.log(otherTank);
+      // for loop change
       tankArr[otherTank].update(app, time, walls);
     }  
   });
