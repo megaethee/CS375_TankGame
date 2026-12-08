@@ -22,7 +22,7 @@ async function connect() {
     //  console.log(`client ${this.socket.id} connected`); 
     //})
     
-    socket = io("http://localhost:3000");
+    socket = io();
 
     //socket.on("connect_error", (error) => {
     //  socket.close();
