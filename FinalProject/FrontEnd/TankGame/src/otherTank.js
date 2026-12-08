@@ -36,11 +36,7 @@ export class OtherTank {
   update(app, time, walls) {
     // a lot of this function would actually be great to have as server code.
     // if here
-    
-    //this.moveDir.x = data.dirX;
-    //this.moveDir.y = data.dirY; 
-    console.log(this.moveDir.x);
-
+     
     let speed =
       this.moveDir.x !== 0 && this.moveDir.y !== 0
         ? this.movespeed / 1.33
