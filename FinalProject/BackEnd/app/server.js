@@ -12,10 +12,7 @@ app.use(express.static("public"));
 const server = createServer(app);
 const io = new Server(server);
 const path = require('path');
-// const PlayerConfig = require("./models/PlayerConfig");
-// const PlayerData = require("./models/PlayerData");
-const Bullet = require("./models/Bullet.js");
-const Game  = require("./models/Game.js");
+const GameRoom  = require("./classes/GameRoom.js");
 const { makeid } = require("./shared/utils.js");
 
 let host = "localhost";
@@ -31,7 +28,7 @@ let games = {};
 
 // dynamic url for creation of a new room.
 app.get("/game/:gameCode", (req, res) => {
-    return res.sendFile(path.join(__dirname, 'public/game.html'));
+    return res.sendFile(path.join(__dirname, 'public/build/gameindex.html'));
 })
 
 app.get("/", (req, res) => {
@@ -40,7 +37,7 @@ app.get("/", (req, res) => {
 
 app.post("/game", (req, res) => {
     // write a new game to server. retrieve id as resp data to give to client
-    let newGame = new Game();
+    let newGame = new GameRoom();
     games[newGame.id] = newGame;
 
     let gameCode = newGame.id;
@@ -49,30 +46,25 @@ app.post("/game", (req, res) => {
 });
 
     // better than just having an interval
-function  frame() {
-    game.update();
-    this.render();
-    requestAnimationFrame(frame); // request the next frame
-}
+//function  frame() {
+//    game.update();
+//    this.render();
+//    requestAnimationFrame(frame); // request the next frame
+//}
+//
+//function render() {
+//    console.log("Not yet implemented");
+//
+//}
 
-function render() {
-    console.log("Not yet implemented");
-
-}
-
-
-function naiveGameLoop(gameCode) {    
+function naiveGameLoop(gameCode, data) {    
     // THE NAIVE LOOP: Just fire every 16ms (~60fps) blindly
-    setInterval(() => {
-
-        for (const game in games[gameCode]) {
-           game.update();
-           io.to(gameCode).emit('updatePlayers', game.serializeGame());
-        //    game.render();
-        }
+    setInterval(() => { 
+        if (gameCode && data !== null)
+            io.to(gameCode).emit('tankMoved', games[gameCode].tanks(data.id));  
 
         // Blindly blast state to everyone
-        io.emit('updatePlayers', this.serializeGame());
+        //io.emit('updatePlayers', this.serializeGame());
     }, 1000 / 60);
 }
 
@@ -81,6 +73,7 @@ io.on("connection", (socket) => {
     console.log(socket.id, socket.handshake);
     let urlParts = socket.handshake.headers.referer.split("/");
     let gameCode = urlParts[urlParts.length - 1];
+    let conData = null;
     if (!games[gameCode]) {
         console.log(`Error: game ${gameCode} not found.`);
         socket.disconnect();
@@ -88,28 +81,30 @@ io.on("connection", (socket) => {
     }
     console.log(`Connecting client ${socket.id} to game ${gameCode}`);
     // socket.join room being created - https://socket.io/docs/v4/rooms/
-    socket.join(gameCode);
-    games[gameCode].addPlayer(socket);
+    socket.join(gameCode); 
     console.log("Games");
-    console.log(games);
-    // broadcast the state of all players to everyone so they get the new player
-    // so clients can render.
-    // io.to(gameCode).emit("updatePlayers", Object.values(games[gameCode].players).serializeForUpdate())
+    console.log(games); 
 
-    socket.on("shoot", (playerObj) => {
-        // shoot button has been pressed
-        let bullet = new Bullet(makeid(5), socket.id)
-    } )
+    //naiveGameLoop(gameCode, conData);
 
+    socket.on("connectTank", () => {
+        games[gameCode].addTank(io, socket);
+    });
+    
+    socket.on("checkOthers", (id) => {
+        games[gameCode].checkTanks(io, id);
+    });
 
-    /*socket.on("initGame", (playerObj) => {
-        // const playerName = playerObj.playerName;
-        // const playerConfig = new PlayerConfig(gameSettings);
-        // const playerData = new PlayerData(playerName, gameSettings);
-        // player = new Player(socket.id, playerConfig, playerData);
-        // players.push({ playerData })
-    })*/
-
+    socket.on("tankMovement", (data) => {
+        //console.log(data.moveDir.x);
+        
+        games[gameCode].tanks[data.id].dirX = data.moveDir.x; 
+        games[gameCode].tanks[data.id].dirY = data.moveDir.y; 
+        games[gameCode].tanks[data.id].curPos = data.pos;
+        //conData = data;
+        //games[gameCode].tanks[data.id].curPos = data.curPos;
+        io.to(gameCode).emit('tankMoved', games[gameCode].tanks[data.id]);   
+    });
     // example custom event foo taking data from client
    socket.on("foo", (data) => {
         console.log(data);
@@ -143,6 +138,6 @@ io.on("connection", (socket) => {
 
 });
 
-server.listen(port, host, () => {
+server.listen(port, '0.0.0.0', () => {
     console.log(`http://${host}:${port}`);
 });
