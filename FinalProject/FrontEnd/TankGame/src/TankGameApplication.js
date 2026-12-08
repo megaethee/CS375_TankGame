@@ -33,31 +33,30 @@ class TankGameApplication extends Application {
             pixiContainer.appendChild(this.canvas);
         }
         // this.tank = new Tank();
+        /*
+        inputManager now in a weird spot... initTank() adds listeners for keyinput.
+        so if I give TankGameApplication an inputManager, there's now two of each listener.
+        either now you give Tank inputManager (but this adds inputManager for every tank technically, and I intended Tank for all tanks not just the current player)
+        and remove Tank's listeners, or keep the existing listeners in initTank().
+        personally, I think TankGameApplication should have an inputManager to represent client.
+        and initTank() shouldn't assign listeners
+        That way, we can reuse Tank for everyone and don't need an extra OtherTank.js class.
         this.inputManager = new InputManager();
         if (this.inputManager.isPressed("W")) {
           this.localTank.moveY = -1;
         }
+        */
+        
+
         // set the socket
         await this.connect();
         // start gameloop immediately, though on menustate it will do literally nothing
         // still. if we don't start it here, we run into scenarios where a client has connected
         // with a game but the pixijs gameloop isn't ticking.
-        this.gameLoop();
-        this.changeState(new MenuState());
+        // this.gameLoop();
+        // this.changeState(new MenuState());
     }
 
-    changeState(newState) {
-      this.currentState?.exit(this);
-      this.currentState = newState;
-      this.currentState.enter(this);
-    }
-    update(time) {
-      // the currentState knows what we want to do every frame, so we just call that.
-      this.currentState?.update(
-        this,
-        time,
-      );
-    }
 
     gameLoop() {
       this.ticker.add((time) => {
@@ -78,9 +77,16 @@ class TankGameApplication extends Application {
     createGameWorld() {
       //makes and displays content in app.stage, starting with walls then the player's tank.
       this.setWalls();
+      this.drawing = new Drawing();
       this.localTank = new Tank();
-      this.localTank.createGraphics();
-      this.stage.addChild(localTank);
+      // createGraphics calls this.stage.addChild(this.localTank.graphics);
+      this.drawing.initDrawing(this);
+
+      this.localTank.initTank(
+        this,
+        window,
+        this.drawing
+      );
     }
 
 
@@ -105,16 +111,18 @@ class TankGameApplication extends Application {
 }
 async function start() {
   // Create a new application
-  const app = new Application();
+  const tankGameApp = new TankGameApplication();
 
   // Initialize the application
-  await app.init({ background: "#f3f3f3", resizeTo: window });
+  // await app.init({ background: "#f3f3f3", resizeTo: window });
 
-  // Append the application canvas to the document body
-  const pixiContainer = document.getElementById("pixi-container");
-  if (pixiContainer) {
-    pixiContainer.appendChild(app.canvas);
-  }
+  // // Append the application canvas to the document body
+  // const pixiContainer = document.getElementById("pixi-container");
+  // if (pixiContainer) {
+  //   pixiContainer.appendChild(app.canvas);
+  // }
+
+  await tankGameApp.init();
   // GLobal elements which can remain in main and passed into satellite scripts
   // Walls
   let walls = []
@@ -161,6 +169,7 @@ async function start() {
 }
 
 // start();
+
 
 export {
   TankGameApplication,
