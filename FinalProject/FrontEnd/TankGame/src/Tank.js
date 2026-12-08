@@ -152,6 +152,7 @@ export class Tank {
       }
     }
     this.player.position.set(projectedPos.x, projectedPos.y);
+    console.log(this.player.position.x + ", " + this.player.position.y);
     //console.log("Current player position: " + this.player.position);
 
     //for (let i = 0; i < this.bullets.length; i++) {

@@ -9,7 +9,7 @@ let socket = null;
 let inputManager = null;
 let walls = null;
 let tempID = null;
-let otherDataID = null;
+let otherDataID = [];
 let tankArr = [];
 
 async function connect() { 
@@ -77,7 +77,7 @@ async function start() {
   
   //console.log(tank.playerID);
   socket.on("createOther", (data) => { 
-    if (data.id !== socket.id) {
+    if (data.id !== socket.id && tankArr[data.id] === undefined) {
       console.log("Creating other tank");  
       tankArr[data.id] = new OtherTank();
       tankArr[data.id].initOtherTank(app, data.curPos); 
@@ -88,6 +88,7 @@ async function start() {
   socket.on("tankMoved", (data) => {   
       if (data.id !== socket.id) {
         //console.log("Moving tank: " + data.id);
+        //otherDataID.push(data.id); 
         otherDataID = data.id;
         tankArr[data.id].moveDir.x = data.dirX; 
         tankArr[data.id].moveDir.y = data.dirY; 
@@ -99,11 +100,13 @@ async function start() {
   //})
   app.ticker.add((time) => {  
     tank.update(app, time, walls);
-
-    if (otherDataID !== null)
-      tankArr[otherDataID].update(time, walls);
-    //tank.update(app, walls, time); 
     
+    if (otherDataID !== null)
+      tankArr[otherDataID].update(app, time, walls);
+    //for (let i=0; i<otherDataID.length; i++) {
+    //  if (otherDataID[i] !== null)
+    //      tankArr[otherDataID[i]].update(app, time, walls);
+    //}  
   });
 }
 

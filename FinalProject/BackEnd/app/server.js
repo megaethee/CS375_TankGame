@@ -59,14 +59,9 @@ app.post("/game", (req, res) => {
 
 function naiveGameLoop(gameCode, data) {    
     // THE NAIVE LOOP: Just fire every 16ms (~60fps) blindly
-    setInterval(() => {
-
-        //for (const game in games[gameCode]) {
-           //game.update();
-        games[gameCode].tanks[data.id].dirX = data.moveDir.x;
-        games[gameCode].tanks[data.id].dirY = data.moveDir.y;
-        io.to(gameCode).emit('tankMoved', games[gameCode].tankMove(data)); 
-        //}
+    setInterval(() => { 
+        if (gameCode && data !== null)
+            io.to(gameCode).emit('tankMoved', games[gameCode].tanks(data.id));  
 
         // Blindly blast state to everyone
         //io.emit('updatePlayers', this.serializeGame());
@@ -78,6 +73,7 @@ io.on("connection", (socket) => {
     console.log(socket.id, socket.handshake);
     let urlParts = socket.handshake.headers.referer.split("/");
     let gameCode = urlParts[urlParts.length - 1];
+    let conData = null;
     if (!games[gameCode]) {
         console.log(`Error: game ${gameCode} not found.`);
         socket.disconnect();
@@ -88,6 +84,8 @@ io.on("connection", (socket) => {
     socket.join(gameCode); 
     console.log("Games");
     console.log(games); 
+
+    naiveGameLoop(gameCode, conData);
 
     socket.on("connectTank", () => {
         games[gameCode].addTank(io, socket);
@@ -103,8 +101,9 @@ io.on("connection", (socket) => {
         games[gameCode].tanks[data.id].dirX = data.moveDir.x; 
         games[gameCode].tanks[data.id].dirY = data.moveDir.y; 
         games[gameCode].tanks[data.id].curPos = data.pos;
+        conData = data;
         //games[gameCode].tanks[data.id].curPos = data.curPos;
-        io.to(gameCode).emit('tankMoved', games[gameCode].tanks[data.id]);   
+        //io.to(gameCode).emit('tankMoved', games[gameCode].tanks[data.id]);   
     });
     // example custom event foo taking data from client
    socket.on("foo", (data) => {

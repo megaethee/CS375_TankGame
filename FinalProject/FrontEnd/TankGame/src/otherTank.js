@@ -33,7 +33,7 @@ export class OtherTank {
     //console.log(this.player.position); 
   } 
 
-  update(time, walls) {
+  update(app, time, walls) {
     // a lot of this function would actually be great to have as server code.
     // if here
     
@@ -76,6 +76,7 @@ export class OtherTank {
         }
       }
     }
-    this.player.position.set(projectedPos.x, projectedPos.y); 
+    this.player.position.set(projectedPos.x, projectedPos.y);  
+    console.log(this.player.position.x + ", " + this.player.position.y);
   }
 }
