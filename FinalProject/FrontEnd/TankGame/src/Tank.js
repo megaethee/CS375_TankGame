@@ -135,7 +135,7 @@ export class Tank {
     this.state.y = serverData.y;
   }
 
-  renderPlayer(interpolationAlpha=null) {
+  renderPosition(interpolationAlpha=null) {
     this.sprite.position.set(this.state.x, this.state.y)
   }
 
