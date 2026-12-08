@@ -9,7 +9,7 @@ let socket = null;
 let inputManager = null;
 let walls = null;
 let tempID = null;
-let tankArr = [];
+let tankArr = {};
 
 async function connect() { 
     // If running in development, the url argument needs to be specified since the server will listen on port 3000.
@@ -91,6 +91,11 @@ async function start() {
       }
   });  
   // Listen for animate update
+  socket.on("playerDisconnected", (id) => {
+    app.stage.removeChild(tankArr[id].player);
+    delete tankArr[id];
+    console.log(tankArr);
+  });
  
   //socket.on("mouseMoved", (data) => {
   //})
