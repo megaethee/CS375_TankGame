@@ -46,6 +46,8 @@ export class Drawing {
     app.stage.eventMode = "static";
     app.stage.hitArea = app.screen;
     app.stage.on("mousedown", (event) => {
+      this.grab(app);
+
       if (Drawing.isDragging) {
         if (this.d > this.points.length - 1) this.d = 0;
         console.log(this.d);
@@ -79,8 +81,7 @@ export class Drawing {
     return rope;
   }
   // Need seperate rope mesh objects to be associated per circle object
-  grab(app) {
-    //app.stage.on('mousedown', event => {
+  grab(app) { 
     if (!Drawing.isDragging) {
       const circle = new Graphics().circle(0, 0, 30).fill("red");
       const circleTex = app.renderer.generateTexture(circle);
@@ -93,7 +94,7 @@ export class Drawing {
       grab.on("mousedown", onGrabStart, grab);
       app.stage.addChild(grab);
     }
-    //});
+   
     let dragTarget = null;
     app.stage.on("mouseup", onGrabEnd);
     function onGrabMove(event) {
@@ -118,11 +119,11 @@ export class Drawing {
 
   tickerFunc() {
     if (!this.mousePos) return;
-    //console.log(Drawing.isDragging);
+    
     if (this.isMouseDown && Drawing.isDragging) {
       if (this.history.length > this.drawSize) this.history.pop();
       this.history.unshift({ x: this.mousePos.x, y: this.mousePos.y });
-      //console.log("Doing ticker func");
+      
       for (let i = 0; i < this.drawSize; i++) {
         if (this.history[i] === undefined) return;
         this.points[this.d][i].x = this.history[i].x;
