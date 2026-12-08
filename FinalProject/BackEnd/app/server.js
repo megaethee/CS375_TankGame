@@ -85,7 +85,7 @@ io.on("connection", (socket) => {
     console.log("Games");
     console.log(games); 
 
-    naiveGameLoop(gameCode, conData);
+    //naiveGameLoop(gameCode, conData);
 
     socket.on("connectTank", () => {
         games[gameCode].addTank(io, socket);
@@ -101,9 +101,9 @@ io.on("connection", (socket) => {
         games[gameCode].tanks[data.id].dirX = data.moveDir.x; 
         games[gameCode].tanks[data.id].dirY = data.moveDir.y; 
         games[gameCode].tanks[data.id].curPos = data.pos;
-        conData = data;
+        //conData = data;
         //games[gameCode].tanks[data.id].curPos = data.curPos;
-        //io.to(gameCode).emit('tankMoved', games[gameCode].tanks[data.id]);   
+        io.to(gameCode).emit('tankMoved', games[gameCode].tanks[data.id]);   
     });
     // example custom event foo taking data from client
    socket.on("foo", (data) => {

@@ -77,6 +77,6 @@ export class OtherTank {
       }
     }
     this.player.position.set(projectedPos.x, projectedPos.y);  
-    console.log(this.player.position.x + ", " + this.player.position.y);
+    //console.log(this.player.position.x + ", " + this.player.position.y);
   }
 }

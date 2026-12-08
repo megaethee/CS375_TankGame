@@ -9,7 +9,7 @@ let socket = null;
 let inputManager = null;
 let walls = null;
 let tempID = null;
-let otherDataID = [];
+let otherDataID = null;
 let tankArr = [];
 
 async function connect() { 
