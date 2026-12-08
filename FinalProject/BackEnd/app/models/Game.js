@@ -1,5 +1,5 @@
 const { makeid, timestamp } = require("../shared/utils.js");
-const { firstMap } = require("./maps/FirstMap.js");
+const firstMap  = require("../maps/FirstMap.js");
 const Player = require("./Player");
 const gameSettings = {
   defaultSpeed: 3,
@@ -22,6 +22,8 @@ module.exports = class Game {
         this.players = {}; // k: socket.id. v: player
         this.bullets = [];
         this.gameMap = firstMap;
+        console.log("game map");
+        console.log(firstMap);
         
         this.lastUpdateTime = null;
         this.running = false; // active game running
