@@ -2,6 +2,8 @@ import { defineConfig } from "vite";
 
 // https://vite.dev/config/
 export default defineConfig({
+  // necessary given change to outdir.
+  base: "/build/",
   build: {
     // we don't want outDir to read "../../BackEnd/app/public"
     // if you do that, a bunch of vite build artifacts will go in public. This was part of why Ethan_DrawTank got so large.
