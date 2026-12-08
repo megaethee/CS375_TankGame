@@ -3,8 +3,13 @@ import { defineConfig } from "vite";
 // https://vite.dev/config/
 export default defineConfig({
   build: {
-    outDir: "../Backend/app/public/build/",
-    emptyOutDir: true,
+    outDir: "../../BackEnd/app/public",
+    emptyOutDir: false,
+    rollupOptions: {
+      input: {
+        app: "./gameindex.html"
+      },
+    },
   },
   
   server: {

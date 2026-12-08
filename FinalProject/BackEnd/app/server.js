@@ -44,7 +44,7 @@ let games = {};
 
 // dynamic url for creation of a new room.
 app.get("/game/:gameCode", (req, res) => {
-    return res.sendFile(path.join(__dirname, 'public/game.html'));
+    return res.sendFile(path.join(__dirname, 'public/gameindex.html'));
 })
 
 app.get("/", (req, res) => {
