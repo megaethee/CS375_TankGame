@@ -83,7 +83,7 @@ async function start() {
   socket.on("state", (serverTanks) => {
     //console.log(serverTanks); 
     for (const data in serverTanks) { 
-      if (data !== tank.playerID) {    
+      if (data !== tank.playerID && tankArr[data] !== undefined) {    
         tankArr[data].projectedPos = serverTanks[data].projPos; 
         tankArr[data].rotation = serverTanks[data].rotation;
         tankArr[data].movespeed = serverTanks[data].movespeed;

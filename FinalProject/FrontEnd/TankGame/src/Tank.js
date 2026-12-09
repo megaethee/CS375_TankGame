@@ -136,22 +136,22 @@ export class Tank {
 
   update(app, time, walls) {
     // a lot of this function would actually be great to have as server code.
-    // if here
-    //if (this.sprintCharge >= 1000) { 
-    //  this.movespeed = 2; 
-    //  this.sprintCharge = 1000;
-    //  this.sprintBar.tint = '#ffffff';
-    //} else if (this.sprintCharge <= 50) {
-    //  console.log("sprinting");
-    //  //this.socket.emit("tankSprinting", { id: this.playerID, movespeed: this.movespeed });
-    //  this.movespeed += 0.5;
-    //  this.sprintCharge++;
-    //  this.sprintBar.tint = '#808080';
-    //} else {
-    //  this.movespeed = 2;
-    //  this.socket.emit("tankSprinting", { id: this.playerID, movespeed: this.movespeed });
-    //  this.sprintCharge++;
-    //}
+     // if here
+    if (this.sprintCharge >= 1000) { 
+      this.movespeed = 2; 
+      this.sprintCharge = 1000;
+      this.sprintBar.tint = '#ffffff';
+    } else if (this.sprintCharge <= 50) {
+      console.log("sprinting");
+      //this.socket.emit("tankSprinting", { id: this.playerID, movespeed: this.movespeed });
+      this.movespeed += 0.5;
+      this.sprintCharge++;
+      this.sprintBar.tint = '#808080';
+    } else {
+      this.movespeed = 2;
+      this.socket.emit("tankSprinting", { id: this.playerID, movespeed: this.movespeed });
+      this.sprintCharge++;
+    }
 
     this.sprintBar.scale.y = this.sprintCharge / 1000;
 
