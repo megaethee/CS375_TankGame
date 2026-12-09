@@ -10,32 +10,29 @@ const gameSettings = {
 };
 module.exports = class GameRoom {
     constructor() {
+        // changing this.id to this.gameCode.
         let gameCode = makeid(4); 
-        this.id = gameCode;
+        this.gameCode = gameCode;
         this.sockets = [];
         this.bullets = [];
         this.tanks = {};
-        
-<<<<<<< HEAD
-        //this.lastUpdateTime = performance.now() / 1000;
-        this.dt = 0;
-=======
+
         
         // this.lastUpdateTime = performance.now() / 1000;
->>>>>>> 24d1062 (if you run this you won't see multiple players on the same screen for the same game. There's also some variable name errors I'm fixing. I also haven't fully taken inputManager out of frontend/src/tank.js yet. But this is where I'm currently at, and I did improve a lot of the handling for when new players join.)
         this.running = false; // active game running
     }
 
     // Update to calculate deltaTime
     deltaRoom() {
         const now = performance.now() / 1000;
-<<<<<<< HEAD
-        this.dt = (now - this.lastUpdateTime);
-        this.lastUpdateTime = now;  
-=======
         const dt = (now - this.lastUpdateTime);
         this.lastUpdateTime = now;   
->>>>>>> 24d1062 (if you run this you won't see multiple players on the same screen for the same game. There's also some variable name errors I'm fixing. I also haven't fully taken inputManager out of frontend/src/tank.js yet. But this is where I'm currently at, and I did improve a lot of the handling for when new players join.)
+    }
+    serializeGame() {
+        return {
+            players: this.players,
+            bullets: this.bullets
+        }
     }
 
     startGameLoop(io, socket) { 
@@ -45,13 +42,10 @@ module.exports = class GameRoom {
         }, 1000 / 60);
     }
 
-<<<<<<< HEAD
-    // Inital tank creation
-    addTank(io, socket) {
-        
-=======
-    addTank(socket) {        
->>>>>>> 24d1062 (if you run this you won't see multiple players on the same screen for the same game. There's also some variable name errors I'm fixing. I also haven't fully taken inputManager out of frontend/src/tank.js yet. But this is where I'm currently at, and I did improve a lot of the handling for when new players join.)
+
+
+
+    addTank(socket) {
         this.tanks[socket.id] = new Tank(
             socket.id, 
             0,
@@ -63,11 +57,12 @@ module.exports = class GameRoom {
         return this.tanks[socket.id];
     }
 
+    // two events.
     checkTanks(io, id) { 
         for (const tank in this.tanks) {
             //console.log("This here is a tank thing: " + tank);
             if (id !== tank) {
-                io.to(this.id).emit("createOther", this.tanks[tank]);
+                io.to(this.gameCode).emit("createOther", this.tanks[tank]);
             }
         }
     } 

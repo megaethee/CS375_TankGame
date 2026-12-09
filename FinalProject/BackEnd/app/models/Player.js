@@ -39,7 +39,10 @@ module.exports = class Player extends MovableObject{
         this.settings = playerSettings;
         this.playerData = new PlayerData(playerName);
         this.playerConfig = new PlayerConfig(playerSettings);
-        
+        this.direction = {
+          x: 0,
+          y: 0
+        }
 
         this.input = {
           forward: false,
@@ -55,14 +58,15 @@ module.exports = class Player extends MovableObject{
     this.updatePosition(dt);
     // 2. integrate velocity after updating position.
     // new velocity is old velocity + accel * dt
-    this.speed += this.accel * dt;
-    this.direction += this.turnRate * dt; 
+    // this.speed += this.accel * dt;
+    // this.direction += this.turnRate * dt; 
 
     
     // would be place to modify score, create bullets, modify hp
     // Make sure the player stays in bounds
-    this.x = Math.max(0, Math.min(Constants.MAP_SIZE, this.x));
-    this.y = Math.max(0, Math.min(Constants.MAP_SIZE, this.y));
+  //   this.x = Math.max(0, Math.min(Constants.MAP_SIZE, this.x));
+  //   this.y = Math.max(0, Math.min(Constants.MAP_SIZE, this.y));
+  // }
   }
   
   serializeForUpdate() {

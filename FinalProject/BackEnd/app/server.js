@@ -39,36 +39,25 @@ app.get("/", (req, res) => {
 app.post("/game", (req, res) => {
     // write a new game to server. retrieve id as resp data to give to client
     let newGame = new GameRoom();
-    games[newGame.id] = newGame;
+    let gameCode = newGame.gameCode;
+    games[newGame.gameCode] = newGame;
 
-    let gameCode = newGame.id;
     
     return res.json({ gameCode });
 });
 
-    // better than just having an interval
-//function  frame() {
-//    game.update();
-//    this.render();
-//    requestAnimationFrame(frame); // request the next frame
-//}
-//
-//function render() {
-//    console.log("Not yet implemented");
-//
-//}
+// function naiveGameLoop(gameCode, data) {    
+//     // THE NAIVE LOOP: Just fire every 16ms (~60fps) blindly
+//     setInterval(() => { 
+//         if (gameCode && data !== null)
+//             io.to(gameCode).emit('tankMoved', games[gameCode].tanks(data.id));  
 
-function naiveGameLoop(gameCode, data) {    
-    // THE NAIVE LOOP: Just fire every 16ms (~60fps) blindly
-    setInterval(() => { 
-        if (gameCode && data !== null)
-            io.to(gameCode).emit('tankMoved', games[gameCode].tanks(data.id));  
+//         // Blindly blast state to everyone
+//         //io.emit('updatePlayers', this.serializeGame());
+//     }, 1000 / 60);
+// }
 
-        // Blindly blast state to everyone
-        //io.emit('updatePlayers', this.serializeGame());
-    }, 1000 / 60);
-}
-
+// First connection to a room
 io.on("connection", (socket) => {
     // connection event w/ client.
     // note that socket will always represent one individual client's socket.
@@ -88,27 +77,33 @@ io.on("connection", (socket) => {
     console.log("Games");
     console.log(games);
     const room = games[gameCode]; // instance
-    // at some point .addPlayer() was removed. this needs to stay here.
+    // at some point .addTank() was removed. this needs to stay here.
     const tank = room.addTank(socket);
     console.log("Tank count:", Object.keys(room.tanks).length);
     console.log("Tank IDs:", Object.keys(room.tanks));
+    //new custom events
+//    socket.on("foo", (data) => {
+//         console.log(data);
+//         // socket.emit("baz", "qux");
+//         io.to(gameCode).emit("baz", "qux")
+//     });
+    
 
-    // tell the new player about everyone.
-    // I miss my wife (serializeJson())... I miss her a lot...
+    // tell the new tank about everyone, including the new tank
     socket.emit("gameState", {
         tanks: room.tanks
     });
-    // will broadcast a tankJoined event to anyone in this socket room currently.
+    // will broadcast a tankJoined event to anyone in this socket room currently with that tank's data.
     socket.to(gameCode).emit("tankJoined", tank);
 
-    //naiveGameLoop(gameCode, conData);
-    // my gut says this is unnecessary.
-    socket.on("checkOthers", (id) => {
-        games[gameCode].checkTanks(io, id);
-    });
+    // my gut says this is unnecessary if tankJoined is broadcasted.
+    // // 
+    // socket.on("checkOthers", (id) => {
+    //     games[gameCode].checkTanks(io, id);
+    // });
 
+    //represents a keyboard input being sent over
     socket.on("tankMovement", (data) => {
-        //console.log(data.moveDir.x);
         games[gameCode].tanks[socket.id].direction.x = data.move.x; 
         games[gameCode].tanks[socket.id].direction.y = data.move.y; 
         // games[gameCode].tanks[socket.id].curPos = data.pos;
@@ -132,7 +127,7 @@ io.on("connection", (socket) => {
         if(games[gameCode]) {
             games[gameCode].removePlayer(socket);
             socket.to(gameCode).emit(
-                "tankLeft",
+                "tankDisconnecting",
                 socket.id
             );
         }

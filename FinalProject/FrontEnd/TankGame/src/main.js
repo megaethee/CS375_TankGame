@@ -16,8 +16,8 @@ async function connect() {
     // If running in development, the url argument needs to be specified since the server will listen on port 3000.
     // but when express serves everything, we don't need to specify the url.
     //socket = import.meta.env.DEV
-    //  ? io("http://localhost:3000")
-    //  : io("http://localhost:5173"); // accesses port 8000
+    //  ? io("http://localhost:5173/backend")
+    //  : io(); // accesses port 8000
     //this.socket.on("connect", () => {
     //  console.log(`client ${this.socket.id} connected`); 
     //})
@@ -72,14 +72,14 @@ async function start() {
     app.stage.addChild(wall);
   }
      
-  // Tank
+  // Tank graphic for this client.
   const tank = new Tank(socket);
   tank.initTank(app, window, socket); 
   console.log(tank.playerID); 
   allTanks[tank.playerID] = tank;
   // socket.emit("checkOthers", tank.playerID);
   
-  //console.log(tank.playerID);
+  // one time snapshot of current gameState, if there's an ongoing game.
   socket.on("gameState", (data) => { 
    for (const [id, serverTank] of Object.entries(data.tanks)) {
       if (serverTank.id !== socket.id && allTanks[serverTank.id] === undefined) {
@@ -96,7 +96,7 @@ async function start() {
   });
     
 
-
+  // immediately saving a new tank to the game
   socket.on("tankJoined", (tankData) => {
     if (tankData.id === socket.id || allTanks[tankData.id]) {
         return;
@@ -108,14 +108,14 @@ async function start() {
     console.log(allTanks);
   })
 
-  
+  // any keypress we can hear from the client's tank.
   socket.on("tankMoved", (data) => {   
       if (data.id !== socket.id) {
         allTanks[data.id].direction = data.direction;
       }
   });
   
-  socket.on("tankDisconnected", (id) => {
+  socket.on("tankDisconnecting", (id) => {
     if(!allTanks[id]) return;
     app.stage.removeChild(allTanks[id].player);
     // allTanks[id].destroy(), remove from scene
