@@ -13,20 +13,29 @@ module.exports = class GameRoom {
         let gameCode = makeid(4); 
         this.id = gameCode;
         this.sockets = [];
-        //this.players = {}; // k: socket.id. v: player
         this.bullets = [];
         this.tanks = {};
         
+<<<<<<< HEAD
         //this.lastUpdateTime = performance.now() / 1000;
         this.dt = 0;
+=======
+        
+        // this.lastUpdateTime = performance.now() / 1000;
+>>>>>>> 24d1062 (if you run this you won't see multiple players on the same screen for the same game. There's also some variable name errors I'm fixing. I also haven't fully taken inputManager out of frontend/src/tank.js yet. But this is where I'm currently at, and I did improve a lot of the handling for when new players join.)
         this.running = false; // active game running
     }
 
     // Update to calculate deltaTime
     deltaRoom() {
         const now = performance.now() / 1000;
+<<<<<<< HEAD
         this.dt = (now - this.lastUpdateTime);
         this.lastUpdateTime = now;  
+=======
+        const dt = (now - this.lastUpdateTime);
+        this.lastUpdateTime = now;   
+>>>>>>> 24d1062 (if you run this you won't see multiple players on the same screen for the same game. There's also some variable name errors I'm fixing. I also haven't fully taken inputManager out of frontend/src/tank.js yet. But this is where I'm currently at, and I did improve a lot of the handling for when new players join.)
     }
 
     startGameLoop(io, socket) { 
@@ -36,9 +45,13 @@ module.exports = class GameRoom {
         }, 1000 / 60);
     }
 
+<<<<<<< HEAD
     // Inital tank creation
     addTank(io, socket) {
         
+=======
+    addTank(socket) {        
+>>>>>>> 24d1062 (if you run this you won't see multiple players on the same screen for the same game. There's also some variable name errors I'm fixing. I also haven't fully taken inputManager out of frontend/src/tank.js yet. But this is where I'm currently at, and I did improve a lot of the handling for when new players join.)
         this.tanks[socket.id] = new Tank(
             socket.id, 
             0,
@@ -47,11 +60,7 @@ module.exports = class GameRoom {
             2,
         );
         this.sockets[socket.id] = socket;
-        console.log("Connected tank object");
-        console.log(this.tanks[socket.id]);
-        
-        socket.emit("tankConnected", this.tanks[socket.id]);
-        io.to(this.id).emit("createOther", this.tanks[socket.id]);
+        return this.tanks[socket.id];
     }
 
     checkTanks(io, id) { 

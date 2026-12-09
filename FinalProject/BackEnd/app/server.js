@@ -31,6 +31,7 @@ app.get("/game/:gameCode", (req, res) => {
     return res.sendFile(path.join(__dirname, 'public/build/gameindex.html'));
 })
 
+// what if we had trhe home page go to a startMenu.html?
 app.get("/", (req, res) => {
     return res.sendFile(path.join(__dirname, 'public/index.html'));
 })
@@ -70,6 +71,8 @@ function naiveGameLoop(gameCode, data) {
 
 io.on("connection", (socket) => {
     // connection event w/ client.
+    // note that socket will always represent one individual client's socket.
+    // in most of these functions, we can just reference socket and it will get the correct client.
     console.log(socket.id, socket.handshake);
     let urlParts = socket.handshake.headers.referer.split("/");
     let gameCode = urlParts[urlParts.length - 1];
@@ -83,23 +86,39 @@ io.on("connection", (socket) => {
     // socket.join room being created - https://socket.io/docs/v4/rooms/
     socket.join(gameCode); 
     console.log("Games");
-    console.log(games); 
+    console.log(games);
+    const room = games[gameCode]; // instance
+    // at some point .addPlayer() was removed. this needs to stay here.
+    const tank = room.addTank(socket);
 
-    const room = games[gameCode]; 
-
-    socket.on("connectTank", () => {
-        room.addTank(io, socket); 
+    // tell the new player about everyone.
+    // I miss my wife (serializeJson())... I miss her a lot...
+    socket.emit("gameState", {
+        tanks: room.tanks
     });
-    
+    // will broadcast a tankJoined event to anyone in this socket room currently.
+    socket.to(gameCode).emit("tankJoined", tank);
+
+    //naiveGameLoop(gameCode, conData);
+    // my gut says this is unnecessary.
     socket.on("checkOthers", (id) => {
-        room.checkTanks(io, id);
-    });  
- 
-    socket.on("updateTankData", (data) => {  
-        room.tanks[data.id].moveSpeed = data.movespeed;
-        room.tanks[data.id].projPos = room.calculatePosition(data); 
-        room.tanks[data.id].curPos = data.pos;
-        room.tanks[data.id].rotation = room.calculateRotation(data);   
+        games[gameCode].checkTanks(io, id);
+    });
+
+    socket.on("tankMovement", (data) => {
+        //console.log(data.moveDir.x);
+        games[gameCode].tanks[socket.id].direction.x = data.move.x; 
+        games[gameCode].tanks[socket.id].direction.y = data.move.y; 
+        // games[gameCode].tanks[socket.id].curPos = data.pos;
+        //conData = data;
+        //games[gameCode].tanks[data.id].curPos = data.curPos;
+        // io.to(gameCode).emit('tankMoved', games[gameCode].tanks[data.id]);   
+    });
+    // example custom event foo taking data from client
+   socket.on("foo", (data) => {
+        console.log(data);
+        // socket.emit("baz", "qux");
+        io.to(gameCode).emit("baz", "qux")
     });
     room.startGameLoop(io, socket); 
     
@@ -111,7 +130,7 @@ io.on("connection", (socket) => {
         if(games[gameCode]) {
             games[gameCode].removePlayer(socket);
             socket.to(gameCode).emit(
-                "playerDisconnected",
+                "tankLeft",
                 socket.id
             );
         }

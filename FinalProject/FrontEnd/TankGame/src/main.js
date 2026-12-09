@@ -3,14 +3,14 @@ import { Application, Assets, Graphics } from "pixi.js";
 import { Drawing } from "./drawing.js";
 import { Tank } from "./Tank.js";
 import { OtherTank } from "./otherTank.js";
-//import { InputManager } from "./InputManager";
+import { InputManager } from "./InputManager";
 
 let socket = null;
 let inputManager = null;
 let walls = null;
-let tempID = null;
-let tankArr = {};
-let mousePos = { x: 0, y: 0 }
+let clientSocketId = null;
+let allTanks = {}; //not naming tankArr cuz it's not an array.
+// we do not need mousePos. inputManager tracks that.
 
 async function connect() { 
     // If running in development, the url argument needs to be specified since the server will listen on port 3000.
@@ -22,15 +22,25 @@ async function connect() {
     //  console.log(`client ${this.socket.id} connected`); 
     //})
     
-    socket = io(); 
+    socket = io();
+    // connect is a builtin event that will be emitted the second a client has connected to the server socket.
+    socket.on("connect", () => {
+        console.log(`client ${socket.id} connected`);
+        clientSocketId = socket.id;
+    });
 
-    socket.emit("connectTank");
-    socket.on("tankConnected", (data) => {
-      console.log(data);  
-      tempID = data.id;
-      start();
-    //tank.playerID = data.id;
-    }); 
+
+    // these events are unnecessary... both of them.
+    // io() in and of itself is an event and should be when the backend makes a Tank on its side.
+    // socket.emit("connectTank");
+    // socket.on("tankConnected", (data) => {
+    //   console.log(data);  
+    //   tempID = data.id;
+      // start();
+    //tank.playerID = data.id; 
+}
+
+function createOtherTank(app, tankData) {
 }
 
 async function start() { 
@@ -63,58 +73,72 @@ async function start() {
   }
      
   // Tank
-  const tank = new Tank();
-  tank.playerID = tempID;
+  const tank = new Tank(socket);
   tank.initTank(app, window, socket); 
   console.log(tank.playerID); 
   // Tell recently connected tank to check back for all tanks in game room and create duplicates of them
   socket.emit("checkOthers", tank.playerID);
   
-  // Create duplicate; both when checking back and when connecting 
-  socket.on("createOther", (data) => { 
-    if (data.id !== socket.id && tankArr[data.id] === undefined) {
-      console.log("Creating other tank");  
-      tankArr[data.id] = new OtherTank();
-      tankArr[data.id].initOtherTank(app, data.curPos); 
-    }
-    console.log(tankArr);
-  });
-
-  socket.on("state", (serverTanks) => {
-    //console.log(serverTanks); 
-    for (const data in serverTanks) { 
-      if (data !== tank.playerID && tankArr[data] !== undefined) {    
-        tankArr[data].projectedPos = serverTanks[data].projPos; 
-        tankArr[data].rotation = serverTanks[data].rotation;
-        tankArr[data].movespeed = serverTanks[data].movespeed;
+  //console.log(tank.playerID);
+  socket.on("gameState", (data) => { 
+    for(const serverTank in data.tanks) {
+      if (serverTank.id !== socket.id && tankArr[serverTank.id] === undefined) {
+        console.log("Creating another tank");  
+        tankArr[serverTank.id] = new Tank();
+        tankArr[serverTank.id].init(app, serverTank.curPos); 
+        // tankArr[data].projectedPos = serverTanks[data].projPos; 
+        // tankArr[data].rotation = serverTanks[data].rotation;
+        // tankArr[data].movespeed = serverTanks[data].movespeed;
       }
     }
-  });  
-
-  // Remove duplicate once disconnected 
-  socket.on("playerDisconnected", (id) => {
-    app.stage.removeChild(tankArr[id].player);
-    delete tankArr[id];
     console.log(tankArr);
+
   });
-   
-  app.ticker.add((time) => { 
-    //console.log("Check 1");
-    tank.update(app, time, walls);
-    socket.emit("updateTankData", {   
-      id: tank.playerID, 
-      moveDir: tank.moveDir,
-      mousePosition: tank.mousePos,
-      pos: { x: tank.player.position.x, y: tank.player.position.y },
-      movespeed: tank.movespeed 
-    });
-    //console.log("Check 2"); 
     
-    for (const otherTank in tankArr) {
-      tankArr[otherTank].update(app, time, walls);
+
+  socket.on("tankJoined", (tankData) => {
+    if (tankData.id === socket.id || allTanks[tankData.id]) {
+        return;
+    };
+    allTanks[tankData.id] = new OtherTank(app, tankData.curPos);
+    allTanks[tankData.id].id =tankData.id;
+    console.log(`Created tank ${tankData.id}`);
+  })
+  
+  socket.on("tankMoved", (data) => {   
+      if (data.id !== socket.id) {
+        allTanks[data.id].direction = data.direction;
+      }
+  });
+  
+  socket.on("tankDisconnected", (id) => {
+    if(!allTanks[id]) return;
+    app.stage.removeChild(tankArr[id].player);
+    // allTanks[id].destroy(), remove from scene
+    delete allTanks[id];
+  });
+  // Listen for animate update
+ 
+  //socket.on("mouseMoved", (data) => {
+  //})
+  app.ticker.add((time) => {  
+    // maybe... maybe instead of tank.update, I make a tank.renderPosition function and have it called here instead.
+    tank.update(app, time, walls);
+    // socket.emit("updateTankData", {   
+    //   id: tank.playerID, 
+    //   moveDir: tank.moveDir,
+    //   mousePosition: tank.mousePos,
+    //   pos: { x: tank.player.position.x, y: tank.player.position.y },
+    //   movespeed: tank.movespeed 
+    // });
+
+    for (const otherTankId in Object.keys(allTanks)) { 
+      //console.log(otherTank);
+      // for loop change
+      allTanks[otherTankId].update(app, time, walls);
     }  
   });
 }
 
 await connect();
-//start();
+start();
