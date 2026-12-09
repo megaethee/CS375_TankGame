@@ -22,14 +22,14 @@ module.exports = class GameRoom {
     }
 
     // Update to calculate deltaTime
-    update() {
-        
+    deltaRoom() {
+
         const 
     }
 
     startGameLoop(io, socket) { 
         setInterval(() => {   
-            this.update();
+            this.deltaRoom();
             io.to(this.id).emit('state', this.tanks);  
         }, 1000 / 60);
     }
