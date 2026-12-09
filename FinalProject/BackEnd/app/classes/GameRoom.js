@@ -21,11 +21,14 @@ module.exports = class GameRoom {
         this.running = false; // active game running
     }  
 
-    update() {
-        // Calculate time elapsed
-        const now = performance.now() / 1000;
-        const dt = (now - this.lastUpdateTime);
-        this.lastUpdateTime = now;    
+    update(io) {
+        setInterval(() => { 
+        if (gameCode && data !== null)
+            io.to(gameCode).emit('state', this.tanks(data.id));  
+
+        // Blindly blast state to everyone
+        //io.emit('updatePlayers', this.serializeGame());
+    }, 1000 / 60);
     }
 
     addDrawBullet(socket) {
