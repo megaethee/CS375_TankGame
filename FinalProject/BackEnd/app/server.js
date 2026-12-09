@@ -105,6 +105,12 @@ io.on("connection", (socket) => {
         //games[gameCode].tanks[data.id].curPos = data.curPos;
         io.to(gameCode).emit('tankMoved', games[gameCode].tanks[data.id]);   
     });
+
+    socket.on("tankRotation", (data) => {
+        games[gameCode].tanks[data.id].rotation = data.angle; 
+
+        io.to(gameCode).emit('tankRotated', games[gameCode].tanks[data.id]);
+    });
     // example custom event foo taking data from client
    socket.on("foo", (data) => {
         console.log(data);

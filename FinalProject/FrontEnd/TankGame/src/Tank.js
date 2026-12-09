@@ -6,7 +6,7 @@ import {
 // import { Drawing } from "./drawing.js";
 
 export class Tank {
-  mousePos = null;
+  mousePos = { x: 0, y: 0 };
   stage = null;
   sprite = undefined;
   moveDir = { x: 0, y: 0 };
@@ -18,8 +18,9 @@ export class Tank {
 
   playerID = null;  
 
-  setMousePos(mousePosition) {
-    this.mousePos = mousePosition;
+  setMousePos(x, y) {
+    this.mousePos.x = x;
+    this.mousePos.y = y;
   }
 
   initTank(app, window, socket) {
@@ -30,7 +31,15 @@ export class Tank {
       .fill("green");
     this.player.position.set(300, 200);
     this.player.pivot.set(this.playerSize / 2, this.playerSize / 2);
+
+    this.nozzle = new Graphics()
+      .rect(0, 0, this.playerSize/4, this.playerSize*2)
+      .fill("blue");
+    this.nozzle.position.set(35, 20);
+    this.nozzle.pivot.set(this.playerSize/2, this.playerSize/2);
+ 
     app.stage.addChild(this.player);
+    this.player.addChild(this.nozzle);
     //console.log(this.player.position);
  
     // Key events
@@ -151,7 +160,11 @@ export class Tank {
         }
       }
     }
+    let dx = this.mousePos.x - this.player.x;
+    let dy = this.mousePos.y - this.player.y;
+
     this.player.position.set(projectedPos.x, projectedPos.y);
+    this.player.rotation = -Math.atan2(dx, dy);
     //console.log(this.player.position.x + ", " + this.player.position.y);
     //console.log("Current player position: " + this.player.position);
 

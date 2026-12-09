@@ -71,10 +71,10 @@ async function start() {
   tank.playerID = tempID;
   tank.initTank(app, window, socket); 
   console.log(tank.playerID); 
-
+  // Tell recently connected tank to check back for all tanks in game room and create duplicates of them
   socket.emit("checkOthers", tank.playerID);
   
-  //console.log(tank.playerID);
+  // Create duplicate; both when checking back and when connecting 
   socket.on("createOther", (data) => { 
     if (data.id !== socket.id && tankArr[data.id] === undefined) {
       console.log("Creating other tank");  
@@ -83,22 +83,34 @@ async function start() {
     }
     console.log(tankArr);
   });
-  
+  // Catch movement to apply it to duplicates 
   socket.on("tankMoved", (data) => {   
       if (data.id !== socket.id) { 
         tankArr[data.id].moveDir.x = data.dirX; 
-        tankArr[data.id].moveDir.y = data.dirY; 
+        tankArr[data.id].moveDir.y = data.dirY;  
       }
   });  
-  // Listen for animate update
+
+  app.stage.eventMode = 'static';
+  app.stage.hitArea = app.screen;
+  app.stage.on('pointermove', (event) => {
+    tank.setMousePos(event.global.x, event.global.y);   
+    console.log(event.global.x); 
+    socket.emit("tankRotation", { id: tank.playerID, angle: -Math.atan2(event.global.x - tank.player.x, event.global.y - tank.player.y) }); 
+  });
+  socket.on("tankRotated", (data) => { 
+    if (data.id !== socket.id) {
+      tankArr[data.id].rotation = data.rotation;
+    }
+  });
+
+  // Remove duplicate once disconnected 
   socket.on("playerDisconnected", (id) => {
     app.stage.removeChild(tankArr[id].player);
     delete tankArr[id];
     console.log(tankArr);
   });
- 
-  //socket.on("mouseMoved", (data) => {
-  //})
+   
   app.ticker.add((time) => {  
     tank.update(app, time, walls);
      
