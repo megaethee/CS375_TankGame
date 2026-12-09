@@ -12,9 +12,7 @@ export class OtherTank {
 
   bullets = []; // list of graphics
   bulletsOffs = []; // list of coordinates
-  moveDir = { x: 0, y: 0};
-  rotation = 0;
-  projectedPos = { x: 0, y: 0 };
+  direction = { x: 0, y: 0};
   movespeed = 2;
   playerSize = 40;
   bulletSize = 8; 
@@ -46,7 +44,18 @@ export class OtherTank {
 
   update(app, time, walls) {
     // a lot of this function would actually be great to have as server code.
-    // if here 
+    // if here
+     
+    let speed =
+      this.direction.x !== 0 && this.direction.y !== 0
+        ? this.movespeed / 1.33
+        : this.movespeed;
+
+    let projectedPos = {
+      // put speed server side
+      x: this.player.x + speed * this.direction.x * time.deltaTime,
+      y: this.player.y + speed * this.direction.y * time.deltaTime, 
+    };
 
     for (let wall of walls) {
       if (

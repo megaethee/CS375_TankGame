@@ -227,8 +227,8 @@ export class Tank {
 
     let projectedPos = {
       // put speed server side
-      x: this.player.position.x + speed * this.direction.x * time.deltaTime,
-      y: this.player.position.y + speed * this.direction.y * time.deltaTime,
+      x: this.player.x + speed * this.direction.x * time.deltaTime,
+      y: this.player.y + speed * this.direction.y * time.deltaTime,
     };
 
     for (let wall of walls) {

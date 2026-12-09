@@ -76,25 +76,26 @@ async function start() {
   const tank = new Tank(socket);
   tank.initTank(app, window, socket); 
   console.log(tank.playerID); 
-  // Tell recently connected tank to check back for all tanks in game room and create duplicates of them
-  socket.emit("checkOthers", tank.playerID);
+  allTanks[tank.playerID] = tank;
+  // socket.emit("checkOthers", tank.playerID);
   
   //console.log(tank.playerID);
   socket.on("gameState", (data) => { 
-    for(const serverTank in data.tanks) {
-      if (serverTank.id !== socket.id && tankArr[serverTank.id] === undefined) {
+   for (const [id, serverTank] of Object.entries(data.tanks)) {
+      if (serverTank.id !== socket.id && allTanks[serverTank.id] === undefined) {
         console.log("Creating another tank");  
-        tankArr[serverTank.id] = new Tank();
-        tankArr[serverTank.id].init(app, serverTank.curPos); 
-        // tankArr[data].projectedPos = serverTanks[data].projPos; 
-        // tankArr[data].rotation = serverTanks[data].rotation;
-        // tankArr[data].movespeed = serverTanks[data].movespeed;
+        allTanks[serverTank.id] = new Tank();
+        allTanks[serverTank.id].init(app, serverTank.curPos); 
+        // allTanks[data].projectedPos = serverTanks[data].projPos; 
+        // allTanks[data].rotation = serverTanks[data].rotation;
+        // allTanks[data].movespeed = serverTanks[data].movespeed;
       }
     }
-    console.log(tankArr);
+    console.log(allTanks);
 
   });
     
+
 
   socket.on("tankJoined", (tankData) => {
     if (tankData.id === socket.id || allTanks[tankData.id]) {
@@ -102,8 +103,11 @@ async function start() {
     };
     allTanks[tankData.id] = new OtherTank(app, tankData.curPos);
     allTanks[tankData.id].id =tankData.id;
+    allTanks[tankData.id].initOtherTank(app, tankData.curPos);
     console.log(`Created tank ${tankData.id}`);
+    console.log(allTanks);
   })
+
   
   socket.on("tankMoved", (data) => {   
       if (data.id !== socket.id) {
@@ -113,7 +117,7 @@ async function start() {
   
   socket.on("tankDisconnected", (id) => {
     if(!allTanks[id]) return;
-    app.stage.removeChild(tankArr[id].player);
+    app.stage.removeChild(allTanks[id].player);
     // allTanks[id].destroy(), remove from scene
     delete allTanks[id];
   });
@@ -121,6 +125,7 @@ async function start() {
  
   //socket.on("mouseMoved", (data) => {
   //})
+
   app.ticker.add((time) => {  
     // maybe... maybe instead of tank.update, I make a tank.renderPosition function and have it called here instead.
     tank.update(app, time, walls);
@@ -132,10 +137,12 @@ async function start() {
     //   movespeed: tank.movespeed 
     // });
 
-    for (const otherTankId in Object.keys(allTanks)) { 
+    for (const [tankId, otherTank] of Object.entries(allTanks)) { 
+      if(tankId !== tank.playerID) {
+        otherTank.update(app, time, walls);
+      }
       //console.log(otherTank);
       // for loop change
-      allTanks[otherTankId].update(app, time, walls);
     }  
   });
 }

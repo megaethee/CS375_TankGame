@@ -90,6 +90,8 @@ io.on("connection", (socket) => {
     const room = games[gameCode]; // instance
     // at some point .addPlayer() was removed. this needs to stay here.
     const tank = room.addTank(socket);
+    console.log("Tank count:", Object.keys(room.tanks).length);
+    console.log("Tank IDs:", Object.keys(room.tanks));
 
     // tell the new player about everyone.
     // I miss my wife (serializeJson())... I miss her a lot...
