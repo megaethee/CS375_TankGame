@@ -21,18 +21,15 @@ module.exports = class GameRoom {
         this.running = false; // active game running
     }
 
-    // Update
-    update(socket) {
-        socket.on("updateTankData", (data) => {  
-            this.tanks[data.id].moveSpeed = data.movespeed;
-            this.tanks[data.id].projPos = this.calculatePosition(data); 
-            this.tanks[data.id].curPos = data.pos;
-            this.tanks[data.id].rotation = this.calculateRotation(data);   
-        });
+    // Update to calculate deltaTime
+    update() {
+        
+        const 
     }
 
     startGameLoop(io, socket) { 
         setInterval(() => {   
+            this.update();
             io.to(this.id).emit('state', this.tanks);  
         }, 1000 / 60);
     }

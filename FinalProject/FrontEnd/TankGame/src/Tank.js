@@ -142,14 +142,12 @@ export class Tank {
       this.sprintCharge = 1000;
       this.sprintBar.tint = '#ffffff';
     } else if (this.sprintCharge <= 50) {
-      console.log("sprinting");
-      //this.socket.emit("tankSprinting", { id: this.playerID, movespeed: this.movespeed });
+      console.log("sprinting"); 
       this.movespeed += 0.5;
       this.sprintCharge++;
       this.sprintBar.tint = '#808080';
     } else {
-      this.movespeed = 2;
-      this.socket.emit("tankSprinting", { id: this.playerID, movespeed: this.movespeed });
+      this.movespeed = 2; 
       this.sprintCharge++;
     }
 

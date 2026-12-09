@@ -94,8 +94,13 @@ io.on("connection", (socket) => {
     socket.on("checkOthers", (id) => {
         room.checkTanks(io, id);
     });  
-
-    room.update(socket);
+ 
+    socket.on("updateTankData", (data) => {  
+        this.tanks[data.id].moveSpeed = data.movespeed;
+        this.tanks[data.id].projPos = this.calculatePosition(data); 
+        this.tanks[data.id].curPos = data.pos;
+        this.tanks[data.id].rotation = this.calculateRotation(data);   
+    });
     room.startGameLoop(io, socket); 
     
     socket.on("disconnecting", (reason) => {
