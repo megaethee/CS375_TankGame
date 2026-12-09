@@ -85,17 +85,20 @@ async function start() {
   });
   // Catch movement to apply it to duplicates 
   socket.on("tankMoved", (data) => {   
-      if (data.id !== socket.id) { 
+      if (data.id !== socket.id) {  
         tankArr[data.id].moveDir.x = data.dirX; 
-        tankArr[data.id].moveDir.y = data.dirY;  
+        tankArr[data.id].moveDir.y = data.dirY;    
       }
   });  
+  socket.on("tankSprinted", (data) => {
+    if (data.id !== socket.id)
+      tankArr[data.id].movespeed = data.movespeed;
+  });
 
   app.stage.eventMode = 'static';
   app.stage.hitArea = app.screen;
   app.stage.on('pointermove', (event) => {
-    tank.setMousePos(event.global.x, event.global.y);   
-    console.log(event.global.x); 
+    tank.setMousePos(event.global.x, event.global.y);    
     socket.emit("tankRotation", { id: tank.playerID, angle: -Math.atan2(event.global.x - tank.player.x, event.global.y - tank.player.y) }); 
   });
   socket.on("tankRotated", (data) => { 

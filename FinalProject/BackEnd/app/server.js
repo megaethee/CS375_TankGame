@@ -96,15 +96,19 @@ io.on("connection", (socket) => {
     });
 
     socket.on("tankMovement", (data) => {
-        //console.log(data.moveDir.x);
-        
+        //console.log(data.moveDir.x);  
         games[gameCode].tanks[data.id].dirX = data.moveDir.x; 
         games[gameCode].tanks[data.id].dirY = data.moveDir.y; 
-        games[gameCode].tanks[data.id].curPos = data.pos;
+        games[gameCode].tanks[data.id].curPos = data.pos; 
+        
         //conData = data;
         //games[gameCode].tanks[data.id].curPos = data.curPos;
         io.to(gameCode).emit('tankMoved', games[gameCode].tanks[data.id]);   
-    });
+    }); 
+    socket.on("tankSprinting", (data) => {
+        games[gameCode].tanks[data.id].movespeed = data.movespeed;
+        io.to(gameCode).emit('tankSprinted', games[gameCode].tanks[data.id]);
+    }); 
 
     socket.on("tankRotation", (data) => {
         games[gameCode].tanks[data.id].rotation = data.angle; 

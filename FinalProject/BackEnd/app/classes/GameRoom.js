@@ -46,6 +46,7 @@ module.exports = class GameRoom {
             0, 
             0,
             { x: 300, y: 200 },
+            2,
         );
         this.sockets[socket.id] = socket;
         console.log("Connected tank object");
