@@ -10,6 +10,7 @@ let inputManager = null;
 let walls = null;
 let tempID = null;
 let tankArr = {};
+let mousePos = { x: 0, y: 0 }
 
 async function connect() { 
     // If running in development, the url argument needs to be specified since the server will listen on port 3000.
@@ -21,12 +22,7 @@ async function connect() {
     //  console.log(`client ${this.socket.id} connected`); 
     //})
     
-    socket = io();
-
-    //socket.on("connect_error", (error) => {
-    //  socket.close();
-    //  socket = io("http://localhost:5173");
-    //}); 
+    socket = io(); 
 
     socket.emit("connectTank");
     socket.on("tankConnected", (data) => {
@@ -84,32 +80,15 @@ async function start() {
     console.log(tankArr);
   });
 
-  socket.on("state", (data) => {
-
-  });
-  // Catch movement to apply it to duplicates 
-  socket.on("tankMoved", (data) => {   
-      if (data.id !== socket.id) {  
-        tankArr[data.id].moveDir.x = data.dirX; 
-        tankArr[data.id].moveDir.y = data.dirY;    
+  socket.on("state", (serverTanks) => {
+    for (const data in serverTanks) {
+      if (data.id !== tank.playerID) {
+        tankArr[data.id].pojectedPos = data.projPos;
+        tankArr[data.id].rotation = data.rotation;
+        tankArr[data.id].movespeed = data.movespeed;
       }
-  });  
-  socket.on("tankSprinted", (data) => {
-    if (data.id !== socket.id)
-      tankArr[data.id].movespeed = data.movespeed;
-  });
-
-  app.stage.eventMode = 'static';
-  app.stage.hitArea = app.screen;
-  app.stage.on('pointermove', (event) => {
-    tank.setMousePos(event.global.x, event.global.y);    
-    socket.emit("tankRotation", { id: tank.playerID, angle: -Math.atan2(event.global.x - tank.player.x, event.global.y - tank.player.y) }); 
-  });
-  socket.on("tankRotated", (data) => { 
-    if (data.id !== socket.id) {
-      tankArr[data.id].rotation = data.rotation;
     }
-  });
+  });  
 
   // Remove duplicate once disconnected 
   socket.on("playerDisconnected", (id) => {
@@ -118,12 +97,20 @@ async function start() {
     console.log(tankArr);
   });
    
-  app.ticker.add((time) => {  
+  app.ticker.add((time) => { 
+    //console.log("Check 1");
     tank.update(app, time, walls);
-     
-    for (const otherTank in tankArr) { 
-      //console.log(otherTank);
-      // for loop change
+    socket.emit("updateTankData", {   
+      id: tank.playerID, 
+      moveDir: tank.moveDir,
+      mousePosition: tank.mousePos,
+      pos: { x: tank.player.position.x, y: tank.player.position.y },
+      movespeed: tank.movespeed,
+      deltaTime: time.deltaTime
+    });
+    //console.log("Check 2"); 
+    
+    for (const otherTank in tankArr) {
       tankArr[otherTank].update(app, time, walls);
     }  
   });

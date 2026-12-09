@@ -24,9 +24,8 @@ export class Tank {
     this.mousePos.y = y;
   }
 
-  initTank(app, window, socket) {
-    let drawBullet = false;
-    this.socket = socket;
+  initTank(app, window) {
+    let drawBullet = false; 
     // Initialize tank
     this.player = new Graphics()
       .rect(0, 0, this.playerSize, this.playerSize)
@@ -52,6 +51,13 @@ export class Tank {
     //console.log(this.player.position);
  
     // Key events
+    app.stage.eventMode = 'static';
+    app.stage.hitArea = app.screen;
+    app.stage.on('pointermove', (event) => {
+      this.mousePos.x = event.global.x;
+      this.mousePos.y = event.global.y; 
+    }); 
+
     window.addEventListener("keydown", (keypress) => {
       if (["ArrowUp", "w", "W"].includes(keypress.key)) {
         this.moveDir.y = -1;
@@ -66,9 +72,7 @@ export class Tank {
       if (["Shift"].includes(keypress.key) && this.sprintCharge === 1000) { 
         console.log("SprintKey");
         this.sprintCharge = 0;   
-      } 
-     
-      this.socket.emit("tankMovement", { id: this.playerID, moveDir: this.moveDir, pos: {x: this.player.position.x, y: this.player.position.y} });
+      }  
     }); 
     window.addEventListener("keyup", (keypress) => {
       if (
@@ -82,9 +86,7 @@ export class Tank {
         (["ArrowRight", "d", "D"].includes(keypress.key) && this.moveDir.x === 1)
       ) {
         this.moveDir.x = 0;
-      }
-      
-      this.socket.emit("tankMovement", { id: this.playerID, moveDir: this.moveDir, pos: {x: this.player.position.x, y: this.player.position.y} });
+      } 
     });
         
     // Don't need a socket.on in this case, only need the socket.on from other players to send to otherTanks
@@ -135,21 +137,21 @@ export class Tank {
   update(app, time, walls) {
     // a lot of this function would actually be great to have as server code.
     // if here
-    if (this.sprintCharge >= 1000) { 
-      this.movespeed = 2; 
-      this.sprintCharge = 1000;
-      this.sprintBar.tint = '#ffffff';
-    } else if (this.sprintCharge <= 50) {
-      console.log("sprinting");
-      this.socket.emit("tankSprinting", { id: this.playerID, movespeed: this.movespeed });
-      this.movespeed += 0.5;
-      this.sprintCharge++;
-      this.sprintBar.tint = '#808080';
-    } else {
-      this.movespeed = 2;
-      this.socket.emit("tankSprinting", { id: this.playerID, movespeed: this.movespeed });
-      this.sprintCharge++;
-    }
+    //if (this.sprintCharge >= 1000) { 
+    //  this.movespeed = 2; 
+    //  this.sprintCharge = 1000;
+    //  this.sprintBar.tint = '#ffffff';
+    //} else if (this.sprintCharge <= 50) {
+    //  console.log("sprinting");
+    //  //this.socket.emit("tankSprinting", { id: this.playerID, movespeed: this.movespeed });
+    //  this.movespeed += 0.5;
+    //  this.sprintCharge++;
+    //  this.sprintBar.tint = '#808080';
+    //} else {
+    //  this.movespeed = 2;
+    //  this.socket.emit("tankSprinting", { id: this.playerID, movespeed: this.movespeed });
+    //  this.sprintCharge++;
+    //}
 
     this.sprintBar.scale.y = this.sprintCharge / 1000;
 
