@@ -15,7 +15,7 @@ module.exports = class GameRoom {
         this.sockets = [];
         //this.players = {}; // k: socket.id. v: player
         this.bullets = [];
-        this.tanks = [];
+        this.tanks = {};
         
         this.lastUpdateTime = performance.now() / 1000;
         this.running = false; // active game running
@@ -23,16 +23,16 @@ module.exports = class GameRoom {
 
     // Update
     update(socket) {
-        socket.on("updateTankData", (data) => { 
-            this.tanks[data.id].moveSpeed = data.moveSpeed;
-            this.tanks[data.id].projPos = this.calculatePosition(data);
+        socket.on("updateTankData", (data) => {  
+            this.tanks[data.id].moveSpeed = data.movespeed;
+            this.tanks[data.id].projPos = this.calculatePosition(data); 
             this.tanks[data.id].curPos = data.pos;
             this.tanks[data.id].rotation = this.calculateRotation(data);   
         });
     }
 
     startGameLoop(io, socket) { 
-        setInterval(() => {  
+        setInterval(() => {   
             io.to(this.id).emit('state', this.tanks);  
         }, 1000 / 60);
     }
@@ -65,7 +65,7 @@ module.exports = class GameRoom {
     } 
 
     // Functions regarding server-side calculations
-    calculatePosition(data) {
+    calculatePosition(data) { 
         let speed =
             data.moveDir.x !== 0 && data.moveDir.y !== 0
                 ? data.movespeed / 1.33
@@ -78,7 +78,7 @@ module.exports = class GameRoom {
         return projectedPos;
     }
     calculateRotation(data) {
-        let angle = Math.atan2(data.mousePosition.x - data.pos.x, data.mousePosition.y - data.pos.y);
+        let angle = -Math.atan2(data.mousePosition.x - data.pos.x, data.mousePosition.y - data.pos.y);
         return angle;
     }
     calculateSprint(data) {
@@ -89,5 +89,6 @@ module.exports = class GameRoom {
     removePlayer(socket) {
         //delete this.players[socket.id];
         delete this.sockets[socket.id];
+        delete this.tanks[socket.id];
     }      
 }

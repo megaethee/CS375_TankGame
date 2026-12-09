@@ -81,11 +81,12 @@ async function start() {
   });
 
   socket.on("state", (serverTanks) => {
-    for (const data in serverTanks) {
-      if (data.id !== tank.playerID) {
-        tankArr[data.id].pojectedPos = data.projPos;
-        tankArr[data.id].rotation = data.rotation;
-        tankArr[data.id].movespeed = data.movespeed;
+    //console.log(serverTanks); 
+    for (const data in serverTanks) { 
+      if (data !== tank.playerID) {    
+        tankArr[data].projectedPos = serverTanks[data].projPos; 
+        tankArr[data].rotation = serverTanks[data].rotation;
+        tankArr[data].movespeed = serverTanks[data].movespeed;
       }
     }
   });  
