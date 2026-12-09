@@ -8,7 +8,7 @@ import {
 export class Tank {
   mousePos = null;
   stage = null;
-  sprite = undefined;
+  graphics = null;
   moveDir = { x: 0, y: 0 };
   bullets = []; // list of graphics
   bulletsOffs = []; // list of coordinates 
@@ -16,7 +16,15 @@ export class Tank {
   playerSize = 40;
   bulletSize = 8;
 
-  playerID = null;  
+  playerID = null;
+  constructor(stage) {
+    this.stage = stage;
+    // unused, but so we can start thinking about it...
+    this.state = {
+      x: 0,
+      y: 0,
+    }
+  };
 
   setMousePos(mousePosition) {
     this.mousePos = mousePosition;
@@ -24,13 +32,13 @@ export class Tank {
 
   initTank(app, window, socket) {
     let drawBullet = false;
-    // Initialize tank
-    this.player = new Graphics()
+    // Initialize sprite, which pixi sees as a graphic.
+    this.graphics = new Graphics()
       .rect(0, 0, this.playerSize, this.playerSize)
       .fill("green");
-    this.player.position.set(300, 200);
-    this.player.pivot.set(this.playerSize / 2, this.playerSize / 2);
-    app.stage.addChild(this.player);
+    this.graphics.position.set(300, 200);
+    this.graphics.pivot.set(this.playerSize / 2, this.playerSize / 2);
+    app.stage.addChild(this.graphics);
     //console.log(this.player.position);
  
     // Key events
@@ -49,7 +57,7 @@ export class Tank {
       //  drawBullet = !drawBullet;
       //}
      
-      socket.emit("tankMovement", { id: this.playerID, moveDir: this.moveDir, pos: {x: this.player.position.x, y: this.player.position.y} });
+      socket.emit("tankMovement", { id: this.playerID, moveDir: this.moveDir, pos: {x: this.player.graphics.x, y: this.graphics.position.y} });
     });
     window.addEventListener("keyup", (keypress) => {
       if (
@@ -65,7 +73,7 @@ export class Tank {
         this.moveDir.x = 0;
       }
       
-      socket.emit("tankMovement", { id: this.playerID, moveDir: this.moveDir, pos: {x: this.player.position.x, y: this.player.position.y} });
+      socket.emit("tankMovement", { id: this.playerID, moveDir: this.moveDir, pos: {x: this.graphics.position.x, y: this.player.position.y} });
     });
     
     // Don't need a socket.on in this case, only need the socket.on from other players to send to otherTanks
@@ -123,35 +131,35 @@ export class Tank {
 
     let projectedPos = {
       // put speed server side
-      x: this.player.position.x + speed * this.moveDir.x * time.deltaTime,
-      y: this.player.position.y + speed * this.moveDir.y * time.deltaTime,
+      x: this.graphics.position.x + speed * this.moveDir.x * time.deltaTime,
+      y: this.graphics.position.y + speed * this.moveDir.y * time.deltaTime,
     };
 
     for (let wall of walls) {
       if (
-        Math.abs(this.player.y - wall.position.y) <=
+        Math.abs(this.graphics.y - wall.position.y) <=
         this.playerSize / 2 + wall.height / 2
       ) {
         if (
           Math.abs(projectedPos.x - wall.position.x) <=
           this.playerSize / 2 + wall.width / 2
         ) {
-          projectedPos.x = this.player.x;
+          projectedPos.x = this.graphics.x;
         }
       }
       if (
-        Math.abs(this.player.x - wall.position.x) <=
+        Math.abs(this.graphics.x - wall.position.x) <=
         this.playerSize / 2 + wall.width / 2
       ) {
         if (
           Math.abs(projectedPos.y - wall.position.y) <=
           this.playerSize / 2 + wall.height / 2
         ) {
-          projectedPos.y = this.player.y;
+          projectedPos.y = this.graphics.y;
         }
       }
     }
-    this.player.position.set(projectedPos.x, projectedPos.y);
+    this.graphics.position.set(projectedPos.x, projectedPos.y);
     //console.log(this.player.position.x + ", " + this.player.position.y);
     //console.log("Current player position: " + this.player.position);
 
