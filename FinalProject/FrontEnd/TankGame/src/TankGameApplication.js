@@ -1,6 +1,6 @@
 import { Application, Assets, Graphics } from "pixi.js";
 import { Drawing } from "./drawing.js";
-import { Tank } from "./Tank.js";
+import { Tank } from "./AppTank.js";
 import { InputManager } from "./InputManager.js";
 // I installed socket.io-client to FrontEnd/TankGame/.
 import { io } from "socket.io-client";
@@ -32,7 +32,7 @@ class TankGameApplication extends Application {
             console.log("pixi container found");
             pixiContainer.appendChild(this.canvas);
         }
-        // this.tank = new Tank();
+        
         /*
         inputManager now in a weird spot... initTank() adds listeners for keyinput.
         so if I give TankGameApplication an inputManager, there's now two of each listener.
@@ -41,15 +41,15 @@ class TankGameApplication extends Application {
         personally, I think TankGameApplication should have an inputManager to represent client.
         and initTank() shouldn't assign listeners
         That way, we can reuse Tank for everyone and don't need an extra OtherTank.js class.
-        this.inputManager = new InputManager();
-        if (this.inputManager.isPressed("W")) {
-          this.localTank.moveY = -1;
-        }
         */
+        
+        
         
 
         // set the socket
         await this.connect();
+        this.localTank = new Tank();
+        this.localTank.initTank
         // start gameloop immediately, though on menustate it will do literally nothing
         // still. if we don't start it here, we run into scenarios where a client has connected
         // with a game but the pixijs gameloop isn't ticking.
