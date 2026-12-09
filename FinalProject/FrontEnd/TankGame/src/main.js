@@ -83,10 +83,6 @@ async function start() {
     }
     console.log(tankArr);
   });
-
-  socket.on("state", (data) => {
-
-  });
   // Catch movement to apply it to duplicates 
   socket.on("tankMoved", (data) => {   
       if (data.id !== socket.id) {  
