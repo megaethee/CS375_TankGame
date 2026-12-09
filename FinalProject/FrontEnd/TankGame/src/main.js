@@ -106,8 +106,7 @@ async function start() {
       moveDir: tank.moveDir,
       mousePosition: tank.mousePos,
       pos: { x: tank.player.position.x, y: tank.player.position.y },
-      movespeed: tank.movespeed,
-      deltaTime: time.deltaTime
+      movespeed: tank.movespeed 
     });
     //console.log("Check 2"); 
     

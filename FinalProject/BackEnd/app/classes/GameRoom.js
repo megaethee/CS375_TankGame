@@ -17,14 +17,16 @@ module.exports = class GameRoom {
         this.bullets = [];
         this.tanks = {};
         
-        this.lastUpdateTime = performance.now() / 1000;
+        //this.lastUpdateTime = performance.now() / 1000;
+        this.dt = 0;
         this.running = false; // active game running
     }
 
     // Update to calculate deltaTime
     deltaRoom() {
-
-        const 
+        const now = performance.now() / 1000;
+        this.dt = (now - this.lastUpdateTime);
+        this.lastUpdateTime = now;  
     }
 
     startGameLoop(io, socket) { 
@@ -69,8 +71,8 @@ module.exports = class GameRoom {
                 : data.movespeed;
         
         let projectedPos = {
-            x: data.pos.x + speed * data.moveDir.x * data.deltaTime,
-            y: data.pos.y + speed * data.moveDir.y * data.deltaTime, 
+            x: data.pos.x + speed * data.moveDir.x * this.dt,
+            y: data.pos.y + speed * data.moveDir.y * this.dt, 
         }
         return projectedPos;
     }
