@@ -19,11 +19,12 @@ export class InputManager {
             v: false
         }
         this.mouseState = {
-            position: {
+            pos: {
                 x: 0,
                 y: 0
-            }
-        }
+            },
+            leftButton: false
+        };
         this.gameKeyboardMapping = {
             direction: {
                 up: "w",
@@ -51,11 +52,46 @@ export class InputManager {
                 this.keyboardState[event.key] = false;
             }
         });
-        // needs to listen for mouse clicks too
+        // mouse clicks
+        window.addEventListener("pointerdown", () => {
+            this.mouseState.leftButton = true;
+        })
+
+        window.addEventListener("pointerup", () => {
+            this.mouseState.leftButton = false;
+        })
+        window.addEventListener("pointermove", (event) => {
+            this.mouseState.pos.x = event.clientX;
+            this.mouseState.pos.y = event.clientY;
+        });
     }
-    isPressed(keyName) {
-        Object.keys(this.keyboardState).filter((keyName) => {
+    isPressed() {
+        return Object.keys(this.keyboardState).filter((keyName) => {
             return this.keyboardState[keyName] !== false;
         })
     }
+    getDirectionalInputVector() {
+        let keysPressed = this.isPressed();
+        let x = 0, y = 0;
+        // think of a x,y coordinate plane for these to represent movement.
+        if (keysPressed.includes('w')) y-=1;
+        if (keysPressed.includes('s')) y+=1;
+        if (keysPressed.includes('a')) x-=1;
+        if (keysPressed.includes('d')) x+=1;
+        return {
+            x,
+            y
+        }
+    }
+    // server snapshot in full
+    /*{
+        id,
+        pos: {
+            x,
+            y
+        },
+        rotation,
+        turretRotation,
+        sprintCharge
+    }*/ 
 }
