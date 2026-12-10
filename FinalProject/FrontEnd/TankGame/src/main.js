@@ -2,10 +2,10 @@ import { io } from "socket.io-client";
 import { Application, Assets, Graphics } from "pixi.js";
 import { Drawing } from "./drawing.js";
 import { Tank } from "./Tank.js";
-import { OtherTank } from "./otherTank.js";
 import { InputManager } from "./InputManager.js";
 //import { InputManager } from "./InputManager";
 
+let app = null;
 let socket = null;
 let inputManager = null;
 let walls = null;
@@ -46,7 +46,7 @@ async function connect() {
 
 async function start() { 
   // Create a new application
-  const app = new Application();
+  app = new Application();
 
   // Initialize the application
   await app.init({ background: "#a2a2f2", resizeTo: window });
@@ -74,47 +74,24 @@ async function start() {
   }
      
   // Tank
-  const tank = new Tank();
+  const tank = new Tank(app.stage); // calls .createGraphic() but doesn't set position
+  // makes the tank hidden in the stage.
   tank.id = clientSocketId;
   // i am starting with main.js changes but know this Tank.initTank() is about to need a drastic change.
   // it should only create a rectangle graphic, and the rectangle graphic won't even have a position initially.
   // the listeners are going to be moved to main.js
-  tank.initTank(app, window, socket); 
   allTanks[socket.id] = tank;
   console.log(socket.id); 
 
-  // we're gonna need more rabbits... I want these events replaced by strategic gameState and tankJoined events.
-  // socket.emit("checkOthers", tank.playerID);
-  
-  // Create duplicate; both when checking back and when connecting 
-  // socket.on("createOther", (data) => { 
-  //   if (data.id !== socket.id && tankArr[data.id] === undefined) {
-  //     console.log("Creating other tank");  
-  //     tankArr[data.id] = new OtherTank();
-  //     tankArr[data.id].initOtherTank(app, data.curPos); 
-  //   }
-  //   console.log(tankArr);
-  // });
+
 
   // one time snapshot of current gameState, if there's an ongoing game.
   socket.on("gameState", (data) => { 
-   for (const [id, serverTank] of Object.entries(data.tanks)) {
-      if (serverTank.id !== socket.id && allTanks[serverTank.id] === undefined) {
-        console.log("Creating another tank");  
-        allTanks[serverTank.id] = new otherTank();
-        allTanks[serverTank.id].initTank(app, serverTank.pos); // The parameters here are incorrect.
-        // granted i'm about to have to do surgery on Tank.js so the parameters for multiple methods will all change.
-        // now unlike before, we can actually position the graphic for Tank immediately with this snapshot. 
-        // allTanks[data].rotation = serverTanks[data].rotation;
-      }
-      if (!allTanks[id]) {
-          continue;
-      }
-      allTanks[id].player.position.set(
-        serverTank.pos.x,
-        serverTank.pos.y
-      );
+    for (const [id, serverTankData] of Object.entries(data.tanks)) {
+      const tank = getOrCreateTank(app.stage, id);
+      tank.renderGraphic(serverTankData);
     }
+    // setWalls(data.map.walls) // should be a list of info we need to pass to the walls.
   }); 
   // immediately saving a new tank to the game
   socket.on("tankJoined", (tankData) => {
@@ -122,17 +99,15 @@ async function start() {
         return;
     };
     // beginning to remove otherTank. otherTank is partly contributing to all the extra events we have rn
-    allTanks[tankData.id] = new Tank(app, tankData.pos);
-    allTanks[tankData.id].id = tankData.id;
-    allTanks[tankData.id].initTank(app, tankData.pos);
-    console.log(`Created tank ${tankData.id}`);
+    const otherTank = getOrCreateTank(app.stage, tankData.id)
+    console.log(`Created tank ${otherTank.id}`);
     console.log(allTanks);
-  })
+  });
 
   // Remove duplicate once disconnected 
   socket.on("tankDisconnecting", (id) => {
     if(!allTanks[id]) return;
-    app.stage.removeChild(allTanks[id].player); // remove from the scene
+    app.stage.removeChild(allTanks[id].graphic); // remove from the scene
     // allTanks[id].destroy()
     delete allTanks[id];
   });
@@ -150,39 +125,45 @@ async function start() {
 
    
   app.ticker.add((time) => { 
-    const movementVector =
-        inputManager.getDirectionalInputVector();
-
-    if (
-        movementVector.x !== lastMovementVector.x ||
-        movementVector.y !== lastMovementVector.y
+    if (  
+      inputManager.hasInputChanged()
     ) {
-        socket.emit("tankKeyPress", {
-            move: movementVector
+        socket.emit("tankInput", {
+          move: inputManager.getDirectionalInputVector(),
+          turretRotation: getTurretRotation()
         });
-
-        lastMovementVector = movementVector;
     }
-    tank.update(app, time, walls);
-    /*
-    socket.emit("updateTankData", {   
-      id: tank.playerID, 
-      moveDir: tank.moveDir,
-      mousePosition: tank.mousePos,
-      pos: { x: tank.player.position.x, y: tank.player.position.y },
-      movespeed: tank.movespeed 
-    });*/ 
-    // We are gonna need to emit some data but not like this.
-    //console.log("Check 2"); 
-    
-    for (const [tankId, otherTank] of Object.entries(allTanks)) { 
-      if(tankId !== tank.id) {
-        otherTank.update(app, time, walls);
-      }
-      
-    }  
+    if (inputManager.didShoot()) {
+      socket.emit("shootBullet");
+    }
+    inputManager.commitInputs();
   });
 }
 
+function getOrCreateTank(stage, tankId) {
+    if (!allTanks[tankId]) {
+        allTanks[tankId] = new Tank(stage);
+        allTanks[tankId].id = tankId;
+    }
+
+    return allTanks[tankId];
+}
+
+function getTurretRotation() {
+  const tank = allTanks[clientSocketId];
+  if(!tank) {
+    return 0;
+  }
+  const mouse = inputManager.getMousePosition();
+  const dx = mouse.x - tank.graphic.position.x;
+  const dy = mouse.y - tank.graphic.position.y;
+  const angle = -Math.atan2(dx, dy);
+  return angle;
+  
+}
 await connect();
-//if I kept start() here, it's possible start() runs before connect finishes and no clientTankId is set.
+// if I kept start() here, it's possible start() runs before connect finishes and no clientTankId is set. start() is in the "connection" event handler now.
+// someone had it that way before and that's absolutely the right call.
+// pretty sure promise syntax might have been the move here?
+
+

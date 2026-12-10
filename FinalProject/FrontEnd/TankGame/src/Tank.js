@@ -95,13 +95,13 @@ export class Tank {
   // received a server snapshot so the whole tank can now the tank can be placed
   renderGraphic(tankData) {
     this.graphic.position.set(
-        tankData.x,
-        tankData.y
+        tankData.pos.x,
+        tankData.pos.y
     );
-    this.graphic.rotation = playerData.rotation;
+    this.graphic.rotation = tankData.rotation;
 
-    this.nozzle.rotation = playerData.turretRotation;
-    this.sprintBar.scale.y = sprintCharge / 1000;
+    this.nozzle.rotation = tankData.turretRotation;
+    this.sprintBar.scale.y = tankData.sprintCharge / 1000;
     this.graphic.visible = true;
 }
 

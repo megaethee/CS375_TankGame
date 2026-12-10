@@ -17,7 +17,7 @@ export class InputManager {
             x: false,
             z: false,
             v: false
-        }
+        };
         this.mouseState = {
             pos: {
                 x: 0,
@@ -36,6 +36,13 @@ export class InputManager {
                 menu: "Escape"
             },
         }
+        this.lastInputVector = {
+            x: 0, y: 0
+        };
+        this.lastMousePos = {
+            x: 0, y: 0
+        };
+        this.lastMouseButton = false;
         this.registerInputHandlers();
     }
     registerInputHandlers() {
@@ -43,7 +50,7 @@ export class InputManager {
             console.log(event.key);
             if (event.key in this.keyboardState) {
                 this.keyboardState[event.key] = true;
-            }
+            };
         });
 
         window.addEventListener("keyup", (event) => {
@@ -83,6 +90,32 @@ export class InputManager {
             y
         }
     }
+
+    hasInputChanged() {
+        const currentInputVector = this.getDirectionalInputVector();
+        return (
+            this.lastInputVector.x !== currentInputVector.x ||
+            this.lastInputVector.y !== currentInputVector.y ||
+            this.lastMousePos.x !== this.mouseState.pos.x ||
+            this.lastMousePos.y !== this.mouseState.pos.y
+        );
+    }
+    commitInputs() {
+        this.lastInputVector = this.getDirectionalInputVector();
+        this.lastMousePos.x = this.mouseState.pos.x;
+        this.lastMousePos.y = this.mouseState.pos.y;
+        this.lastMouseButton = this.mouseState.leftButton
+    }
+    didShoot() {
+        return (
+            this.mouseState.leftButton === true &&
+            this.lastMouseButton === false
+        )    
+    }
+    getMousePosition() {
+        return this.mouseState.pos;
+    }
+
     // server snapshot in full
     /*{
         id,
