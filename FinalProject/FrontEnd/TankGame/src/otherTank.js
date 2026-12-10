@@ -72,9 +72,11 @@ export class OtherTank {
         }
       }
     }
-    //console.log("Projected pos: " + this.projectedPos.x);
-    this.player.position.set(this.projectedPos.x, this.projectedPos.y);   
-    this.player.rotation = this.rotation;
+    this.player.position.x += (this.projectedPos.x - this.player.position.x) * time.deltaTime;
+    this.player.position.y += (this.projectedPos.y - this.player.position.y) * time.deltaTime;
+    //console.log("Projected pos: " + this.projectedPos.x); 
+    //this.player.position.set(this.projectedPos.x, this.projectedPos.y);   
+    this.player.rotation += (this.rotation - this.player.rotation) * time.deltaTime;
     //console.log(this.player.position.x + ", " + this.player.position.y);
   }
 }

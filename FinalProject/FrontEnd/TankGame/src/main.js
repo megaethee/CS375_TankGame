@@ -84,18 +84,7 @@ async function start() {
       tankArr[data.id].initOtherTank(app, data.curPos); 
     }
     console.log(tankArr);
-  });
-
-  socket.on("state", (serverTanks) => {
-    //console.log(serverTanks); 
-    for (const data in serverTanks) { 
-      if (data !== tank.playerID && tankArr[data] !== undefined) {    
-        tankArr[data].projectedPos = serverTanks[data].projPos; 
-        tankArr[data].rotation = serverTanks[data].rotation;
-        tankArr[data].movespeed = serverTanks[data].movespeed;
-      }
-    }
-  });  
+  }); 
 
   socket.on("deathState", () => { 
     app.stage.removeChild(tank.player);
@@ -118,10 +107,19 @@ async function start() {
     delete tankArr[id];
     console.log(tankArr);
   });
-   
-  app.ticker.add((time) => { 
-    //console.log("Check 1");
-    tank.update(app, time, walls);
+  
+  socket.on("state", (serverTanks) => {
+    //console.log(serverTanks); 
+    for (const data in serverTanks) { 
+      if (data !== tank.playerID && tankArr[data] !== undefined) {    
+        tankArr[data].projectedPos = serverTanks[data].projPos; 
+        tankArr[data].rotation = serverTanks[data].rotation;
+        tankArr[data].movespeed = serverTanks[data].movespeed;
+      }
+    }
+  });  
+
+  setInterval(() => {
     socket.emit("updateTankData", {   
       id: tank.playerID, 
       moveDir: tank.moveDir,
@@ -129,6 +127,11 @@ async function start() {
       pos: { x: tank.player.position.x, y: tank.player.position.y },
       movespeed: tank.movespeed 
     });
+  }, 50);
+
+  app.ticker.add((time) => { 
+    //console.log("Check 1");
+    tank.update(app, time, walls); 
     //console.log("Check 2"); 
     
     for (const otherTank in tankArr) {
