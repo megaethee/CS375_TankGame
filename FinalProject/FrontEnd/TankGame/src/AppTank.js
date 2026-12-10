@@ -8,7 +8,7 @@ import {
 export class Tank {
   mousePos = null;
   stage = null;
-  sprite = undefined;
+  graphics = undefined;
   moveDir = { x: 0, y: 0 };
   bullets = []; // list of graphics
   bulletsOffs = []; // list of coordinates 
@@ -30,6 +30,7 @@ export class Tank {
   setMousePos(mousePosition) {
     this.mousePos = mousePosition;
   }
+
 
   initTank(app, window, socket) {
     let drawBullet = false;
@@ -85,7 +86,22 @@ export class Tank {
     //    bulletCooldown = false;
     //  }, 400);
     //});
-  } 
+  }
+
+   createGraphics() {
+    this.graphic = new Graphics()
+      .rect(
+        0,
+        0,
+        this.playerSize,
+        this.playerSize
+      ).fill(
+        "green"
+      );
+    this.graphic.position.set(300, 200);
+    this.graphic.pivot.set(this.playerSize / 2, this.playerSize / 2);
+    return this.graphic; //stage.addChild(tank.createGraphics());
+  }
 
   update(app, time, walls) {
     // a lot of this function would actually be great to have as server code.
