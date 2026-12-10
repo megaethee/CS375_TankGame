@@ -19,21 +19,8 @@ export class Tank {
   sprintCharge = 1000; 
   playerSize = 40;
   bulletSize = 8;
-<<<<<<< HEAD
 
   playerID = null;   
-=======
-  playerID = null;
-  socket = null;
-  constructor(socket) {
-    this.socket = socket;
-    this.localState = {
-      x: 300,
-      y: 200
-    }
-    this.playerID = socket.id;
-  }
->>>>>>> 24d1062 (if you run this you won't see multiple players on the same screen for the same game. There's also some variable name errors I'm fixing. I also haven't fully taken inputManager out of frontend/src/tank.js yet. But this is where I'm currently at, and I did improve a lot of the handling for when new players join.)
 
   setMousePos(x, y) {
     this.mousePos.x = x;
@@ -62,7 +49,6 @@ export class Tank {
       this.nozzle.pivot.set(this.playerSize/2, this.playerSize/2);
     
     app.stage.addChild(this.player);
-<<<<<<< HEAD
     this.player.addChild(this.nozzle);
     this.player.addChild(this.sprintBar);
     //console.log(this.player.position);
@@ -108,12 +94,6 @@ export class Tank {
         
     // Don't need a socket.on in this case, only need the socket.on from other players to send to otherTanks
     //socket.on("tankMoved", (data) => {
-=======
-
-    this.inputManager = new InputManager(); // registers its listeners immediately. but notice I didn't put an io.emit in those listeners at all...
-    // lets defer that to the update loop.
-
->>>>>>> 24d1062 (if you run this you won't see multiple players on the same screen for the same game. There's also some variable name errors I'm fixing. I also haven't fully taken inputManager out of frontend/src/tank.js yet. But this is where I'm currently at, and I did improve a lot of the handling for when new players join.)
 
     //});
     // Bullets need to be taken care of by the server
@@ -182,7 +162,6 @@ export class Tank {
   // I'm going to not use Tank.update() for now. I think handleInput() is actually what we want to happen on each frame for the clients.
   // I will edit update probably so that it can update the client's position solely based on a state snapshot provided by the server.
   update(app, time, walls) {
-<<<<<<< HEAD
     // a lot of this function would actually be great to have as server code.
      // if here
     if (this.sprintCharge >= 1000) { 
@@ -201,20 +180,6 @@ export class Tank {
 
     this.sprintBar.scale.y = this.sprintCharge / 1000;
 
-=======
-    // every frame, we need the client's tank to update like this.
-    // let's not actually draw the client until we have new data from the server telling us to do that.
-    this.handleInput();
-
-    // speed and projectedpos really shouldn't be calculated on the frontend. they should only be calculated on the backend.
-    // otherwise, it's not actually an authoritative game loop running on the backend. The backend might be able to save
-    // speed and movedir and projectedpos from the client. Rn our server is acting a lot like a client... it's only reading
-    // data provided to it by clients and saving it to itself, but not doing much with that data. Meanwhile the client
-    // actually knows how to calculate player speed currently.
-    // so I'm about to take a lot of things out of this function.
-    // to not break the app fully I have to leave this here but know I will remove this the second I confirm everything is still working with
-    // handleInput(). 
->>>>>>> 24d1062 (if you run this you won't see multiple players on the same screen for the same game. There's also some variable name errors I'm fixing. I also haven't fully taken inputManager out of frontend/src/tank.js yet. But this is where I'm currently at, and I did improve a lot of the handling for when new players join.)
     let speed =
       this.direction.x !== 0 && this.direction.y !== 0
         ? this.movespeed / 1.33
