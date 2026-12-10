@@ -112,11 +112,13 @@ io.on("connection", (socket) => {
     });
     */  
  
-    // my biggest problem with this event... is that it's sending positional data and speed data to the server.
-    // the server should be calculating position and speed from input. The only thing I actually want to keep from this is
+    // my biggest problem with this event... is that it's sending currPos data and speed data to the server.
+    // and leaving out the direction input data I desperately crave.
+    // the server should be calculating curPos and speed from input. The only thing I actually want to keep from this is
     // rotation. But otherwise, I have to comment this out. I'm switching from updateTankData to a new event called
     // tankMovement probably.
     // I may have to separate the rotation event to something else.
+    // also instead of calculating projected pos immediately
     
     /*
     socket.on("updateTankData", (data) => {  
@@ -127,9 +129,13 @@ io.on("connection", (socket) => {
     });*/ 
 
     //represents a keyboard input being sent over
-    socket.on("tankMovement", (data) => {
-        games[gameCode].tanks[socket.id].direction.x = data.move.x; 
-        games[gameCode].tanks[socket.id].direction.y = data.move.y; 
+    // former event name: tankKeyMovement
+    socket.on("tankKeyPress", (data) => {
+        if (data.move) {
+            room.tanks[socket.id].direction.x = data.move.x; 
+            room.tanks[socket.id].direction.y = data.move.y; 
+        }
+        
         // games[gameCode].tanks[socket.id].curPos = data.pos;
         //conData = data;
         //games[gameCode].tanks[data.id].curPos = data.curPos;
@@ -157,6 +163,10 @@ io.on("connection", (socket) => {
         // socket.rooms.size === 0
         console.log(`${socket.id} has disconnected`);
         console.log(reason);
+        if (Object.keys(room.tanks).length === 0) {
+            room.endGameLoop();
+            delete games[gameCode];
+        }
         console.log(`games now`);
         console.log(games);
     });
