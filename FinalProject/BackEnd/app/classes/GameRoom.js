@@ -15,36 +15,36 @@ module.exports = class GameRoom {
         this.sockets = [];
         //this.players = {}; // k: socket.id. v: player
         this.bullets = [];
-        this.tanks = [];
+        this.tanks = {};
         
-        this.lastUpdateTime = performance.now() / 1000;
+        //this.lastUpdateTime = performance.now() / 1000;
+        this.dt = 0;
         this.running = false; // active game running
-    }  
+    }
 
-    update() {
-        // Calculate time elapsed
+    // Update to calculate deltaTime
+    deltaRoom() {
         const now = performance.now() / 1000;
-        const dt = (now - this.lastUpdateTime);
-        this.lastUpdateTime = now;    
+        this.dt = (now - this.lastUpdateTime);
+        this.lastUpdateTime = now;  
     }
 
-    addDrawBullet(socket) {
-        console.log(socket);
-        this.drawingBullets[socket.id] = new DrawingBullet(
-            socket.id,
-            1,
-            1, 
-        );
-        this.sockets[socket.id] = socket;
+    startGameLoop(io, socket) { 
+        setInterval(() => {   
+            this.deltaRoom();
+            io.to(this.id).emit('state', this.tanks);  
+        }, 1000 / 60);
     }
 
+    // Inital tank creation
     addTank(io, socket) {
         
         this.tanks[socket.id] = new Tank(
-            socket.id,
+            socket.id, 
             0,
-            0, 
+            { x: 0, y: 0 },
             { x: 300, y: 200 },
+            2,
         );
         this.sockets[socket.id] = socket;
         console.log("Connected tank object");
@@ -61,18 +61,33 @@ module.exports = class GameRoom {
                 io.to(this.id).emit("createOther", this.tanks[tank]);
             }
         }
+    } 
+
+    // Functions regarding server-side calculations
+    calculatePosition(data) { 
+        let speed =
+            data.moveDir.x !== 0 && data.moveDir.y !== 0
+                ? data.movespeed / 1.33
+                : data.movespeed;
+        
+        let projectedPos = {
+            x: data.pos.x + speed * data.moveDir.x * this.dt,
+            y: data.pos.y + speed * data.moveDir.y * this.dt, 
+        }
+        return projectedPos;
+    }
+    calculateRotation(data) {
+        let angle = -Math.atan2(data.mousePosition.x - data.pos.x, data.mousePosition.y - data.pos.y);
+        return angle;
+    }
+    calculateSprint(data) {
+
+        return speed;
     }
 
     removePlayer(socket) {
         //delete this.players[socket.id];
         delete this.sockets[socket.id];
-    } 
-
-    bullet(socket) {
-
-    }
-
-    collision(socket) {
-
-    }
+        delete this.tanks[socket.id];
+    }      
 }

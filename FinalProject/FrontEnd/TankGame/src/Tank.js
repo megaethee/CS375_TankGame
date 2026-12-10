@@ -6,34 +6,58 @@ import {
 // import { Drawing } from "./drawing.js";
 
 export class Tank {
-  mousePos = null;
+  mousePos = { x: 0, y: 0 };
   stage = null;
   sprite = undefined;
   moveDir = { x: 0, y: 0 };
   bullets = []; // list of graphics
   bulletsOffs = []; // list of coordinates 
   movespeed = 2;
+  sprintCharge = 1000; 
   playerSize = 40;
   bulletSize = 8;
 
-  playerID = null;  
+  playerID = null;   
 
-  setMousePos(mousePosition) {
-    this.mousePos = mousePosition;
+  setMousePos(x, y) {
+    this.mousePos.x = x;
+    this.mousePos.y = y;
   }
 
-  initTank(app, window, socket) {
-    let drawBullet = false;
+  initTank(app, window) {
+    let drawBullet = false; 
     // Initialize tank
     this.player = new Graphics()
       .rect(0, 0, this.playerSize, this.playerSize)
       .fill("green");
     this.player.position.set(300, 200);
     this.player.pivot.set(this.playerSize / 2, this.playerSize / 2);
+
+    this.nozzle = new Graphics()
+      .rect(0, 0, this.playerSize/4, this.playerSize*2)
+      .fill("blue");
+    this.nozzle.position.set(35, 20);
+    this.nozzle.pivot.set(this.playerSize/2, this.playerSize/2);
+
+    this.sprintBar = new Graphics()
+      .rect(0, 0, this.playerSize/4, this.playerSize)
+      .fill("white");
+      this.sprintBar.position.set(30, 20);
+      this.nozzle.pivot.set(this.playerSize/2, this.playerSize/2);
+    
     app.stage.addChild(this.player);
+    this.player.addChild(this.nozzle);
+    this.player.addChild(this.sprintBar);
     //console.log(this.player.position);
  
     // Key events
+    app.stage.eventMode = 'static';
+    app.stage.hitArea = app.screen;
+    app.stage.on('pointermove', (event) => {
+      this.mousePos.x = event.global.x;
+      this.mousePos.y = event.global.y; 
+    }); 
+
     window.addEventListener("keydown", (keypress) => {
       if (["ArrowUp", "w", "W"].includes(keypress.key)) {
         this.moveDir.y = -1;
@@ -45,12 +69,11 @@ export class Tank {
       } else if (["ArrowRight", "d", "D"].includes(keypress.key)) {
         this.moveDir.x = 1;
       }
-      //if (["e", "E"].includes(keypress.key)) {
-      //  drawBullet = !drawBullet;
-      //}
-     
-      socket.emit("tankMovement", { id: this.playerID, moveDir: this.moveDir, pos: {x: this.player.position.x, y: this.player.position.y} });
-    });
+      if (["Shift"].includes(keypress.key) && this.sprintCharge === 1000) { 
+        console.log("SprintKey");
+        this.sprintCharge = 0;   
+      }  
+    }); 
     window.addEventListener("keyup", (keypress) => {
       if (
         (["ArrowUp", "w", "W"].includes(keypress.key) && this.moveDir.y === -1) ||
@@ -63,11 +86,9 @@ export class Tank {
         (["ArrowRight", "d", "D"].includes(keypress.key) && this.moveDir.x === 1)
       ) {
         this.moveDir.x = 0;
-      }
-      
-      socket.emit("tankMovement", { id: this.playerID, moveDir: this.moveDir, pos: {x: this.player.position.x, y: this.player.position.y} });
+      } 
     });
-    
+        
     // Don't need a socket.on in this case, only need the socket.on from other players to send to otherTanks
     //socket.on("tankMoved", (data) => {
 
@@ -115,7 +136,23 @@ export class Tank {
 
   update(app, time, walls) {
     // a lot of this function would actually be great to have as server code.
-    // if here
+     // if here
+    if (this.sprintCharge >= 1000) { 
+      this.movespeed = 2; 
+      this.sprintCharge = 1000;
+      this.sprintBar.tint = '#ffffff';
+    } else if (this.sprintCharge <= 50) {
+      console.log("sprinting"); 
+      this.movespeed += 0.5;
+      this.sprintCharge++;
+      this.sprintBar.tint = '#808080';
+    } else {
+      this.movespeed = 2; 
+      this.sprintCharge++;
+    }
+
+    this.sprintBar.scale.y = this.sprintCharge / 1000;
+
     let speed =
       this.moveDir.x !== 0 && this.moveDir.y !== 0
         ? this.movespeed / 1.33
@@ -151,7 +188,11 @@ export class Tank {
         }
       }
     }
+    let dx = this.mousePos.x - this.player.x;
+    let dy = this.mousePos.y - this.player.y;
+
     this.player.position.set(projectedPos.x, projectedPos.y);
+    this.player.rotation = -Math.atan2(dx, dy);
     //console.log(this.player.position.x + ", " + this.player.position.y);
     //console.log("Current player position: " + this.player.position);
 

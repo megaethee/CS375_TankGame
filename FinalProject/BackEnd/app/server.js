@@ -85,32 +85,23 @@ io.on("connection", (socket) => {
     console.log("Games");
     console.log(games); 
 
-    //naiveGameLoop(gameCode, conData);
+    const room = games[gameCode]; 
 
     socket.on("connectTank", () => {
-        games[gameCode].addTank(io, socket);
+        room.addTank(io, socket); 
     });
     
     socket.on("checkOthers", (id) => {
-        games[gameCode].checkTanks(io, id);
+        room.checkTanks(io, id);
+    });  
+ 
+    socket.on("updateTankData", (data) => {  
+        room.tanks[data.id].moveSpeed = data.movespeed;
+        room.tanks[data.id].projPos = room.calculatePosition(data); 
+        room.tanks[data.id].curPos = data.pos;
+        room.tanks[data.id].rotation = room.calculateRotation(data);   
     });
-
-    socket.on("tankMovement", (data) => {
-        //console.log(data.moveDir.x);
-        
-        games[gameCode].tanks[data.id].dirX = data.moveDir.x; 
-        games[gameCode].tanks[data.id].dirY = data.moveDir.y; 
-        games[gameCode].tanks[data.id].curPos = data.pos;
-        //conData = data;
-        //games[gameCode].tanks[data.id].curPos = data.curPos;
-        io.to(gameCode).emit('tankMoved', games[gameCode].tanks[data.id]);   
-    });
-    // example custom event foo taking data from client
-   socket.on("foo", (data) => {
-        console.log(data);
-        // socket.emit("baz", "qux");
-        io.to(gameCode).emit("baz", "qux")
-    });
+    room.startGameLoop(io, socket); 
     
     socket.on("disconnecting", (reason) => {
         // const player = games[gameCode].players[socket.id];

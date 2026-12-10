@@ -9,7 +9,8 @@ let socket = null;
 let inputManager = null;
 let walls = null;
 let tempID = null;
-let tankArr = [];
+let tankArr = {};
+let mousePos = { x: 0, y: 0 }
 
 async function connect() { 
     // If running in development, the url argument needs to be specified since the server will listen on port 3000.
@@ -21,12 +22,7 @@ async function connect() {
     //  console.log(`client ${this.socket.id} connected`); 
     //})
     
-    socket = io();
-
-    //socket.on("connect_error", (error) => {
-    //  socket.close();
-    //  socket = io("http://localhost:5173");
-    //}); 
+    socket = io(); 
 
     socket.emit("connectTank");
     socket.on("tankConnected", (data) => {
@@ -71,10 +67,10 @@ async function start() {
   tank.playerID = tempID;
   tank.initTank(app, window, socket); 
   console.log(tank.playerID); 
-
+  // Tell recently connected tank to check back for all tanks in game room and create duplicates of them
   socket.emit("checkOthers", tank.playerID);
   
-  //console.log(tank.playerID);
+  // Create duplicate; both when checking back and when connecting 
   socket.on("createOther", (data) => { 
     if (data.id !== socket.id && tankArr[data.id] === undefined) {
       console.log("Creating other tank");  
@@ -83,23 +79,38 @@ async function start() {
     }
     console.log(tankArr);
   });
-  
-  socket.on("tankMoved", (data) => {   
-      if (data.id !== socket.id) { 
-        tankArr[data.id].moveDir.x = data.dirX; 
-        tankArr[data.id].moveDir.y = data.dirY; 
+
+  socket.on("state", (serverTanks) => {
+    //console.log(serverTanks); 
+    for (const data in serverTanks) { 
+      if (data !== tank.playerID && tankArr[data] !== undefined) {    
+        tankArr[data].projectedPos = serverTanks[data].projPos; 
+        tankArr[data].rotation = serverTanks[data].rotation;
+        tankArr[data].movespeed = serverTanks[data].movespeed;
       }
+    }
   });  
-  // Listen for animate update
- 
-  //socket.on("mouseMoved", (data) => {
-  //})
-  app.ticker.add((time) => {  
+
+  // Remove duplicate once disconnected 
+  socket.on("playerDisconnected", (id) => {
+    app.stage.removeChild(tankArr[id].player);
+    delete tankArr[id];
+    console.log(tankArr);
+  });
+   
+  app.ticker.add((time) => { 
+    //console.log("Check 1");
     tank.update(app, time, walls);
-     
-    for (const otherTank in tankArr) { 
-      //console.log(otherTank);
-      // for loop change
+    socket.emit("updateTankData", {   
+      id: tank.playerID, 
+      moveDir: tank.moveDir,
+      mousePosition: tank.mousePos,
+      pos: { x: tank.player.position.x, y: tank.player.position.y },
+      movespeed: tank.movespeed 
+    });
+    //console.log("Check 2"); 
+    
+    for (const otherTank in tankArr) {
       tankArr[otherTank].update(app, time, walls);
     }  
   });
