@@ -41,9 +41,9 @@ module.exports = class GameRoom {
         
         this.tanks[socket.id] = new Tank(
             socket.id, 
-            { x: 0, y: 0 },
             0,
-            { x: 300, y: 200 }, 
+            { x: 0, y: 0 },
+            { x: 300, y: 200 },
             2,
         );
         this.sockets[socket.id] = socket;
@@ -66,18 +66,18 @@ module.exports = class GameRoom {
     // Functions regarding server-side calculations
     calculatePosition(data) { 
         let speed =
-            this.tanks[data.id].moveDir.x !== 0 && this.tanks[data.id].moveDir.y !== 0
+            data.moveDir.x !== 0 && data.moveDir.y !== 0
                 ? data.movespeed / 1.33
                 : data.movespeed;
         
         let projectedPos = {
-            x: this.tanks[data.id].projPos.x + speed * this.tanks[data.id].moveDir.x * this.dt,
-            y: this.tanks[data.id].projPos.y + speed * this.tanks[data.id].moveDir.y * this.dt, 
+            x: data.pos.x + speed * data.moveDir.x * this.dt,
+            y: data.pos.y + speed * data.moveDir.y * this.dt, 
         }
         return projectedPos;
     }
     calculateRotation(data) {
-        let angle = -Math.atan2(data.mousePosition.x - this.tanks[data.id].projPos.x, data.mousePosition.y - this.tanks[data.id].projPos.y);
+        let angle = -Math.atan2(data.mousePosition.x - data.pos.x, data.mousePosition.y - data.pos.y);
         return angle;
     }
     calculateSprint(data) {

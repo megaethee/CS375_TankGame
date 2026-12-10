@@ -73,7 +73,6 @@ export class OtherTank {
       }
     }
     //console.log("Projected pos: " + this.projectedPos.x);
-    console.log(this.projectedPos.x);
     this.player.position.set(this.projectedPos.x, this.projectedPos.y);   
     this.player.rotation = this.rotation;
     //console.log(this.player.position.x + ", " + this.player.position.y);

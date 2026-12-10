@@ -10,8 +10,7 @@ let inputManager = null;
 let walls = null;
 let tempID = null;
 let tankArr = {};
-let mousePos = { x: 0, y: 0 };
-let lastMovementVector = { x: 0, y: 0 };
+let mousePos = { x: 0, y: 0 }
 
 let deathDiv = document.getElementById("deathOverlay");
 let lobbyButton = document.getElementById("lobby");
@@ -82,7 +81,7 @@ async function start() {
     if (data.id !== socket.id && tankArr[data.id] === undefined) {
       console.log("Creating other tank");  
       tankArr[data.id] = new OtherTank();
-      tankArr[data.id].initOtherTank(app, data.projPos); 
+      tankArr[data.id].initOtherTank(app, data.curPos); 
     }
     console.log(tankArr);
   });
@@ -123,23 +122,13 @@ async function start() {
   app.ticker.add((time) => { 
     //console.log("Check 1");
     tank.update(app, time, walls);
-
-    if (tank.moveDir.x !== lastMovementVector.x ||
-      tank.moveDir.y !== lastMovementVector.y
-    ) {
-      socket.emit("updateTankData", {   
-        id: tank.playerID, 
-        moveDir: tank.moveDir,
-        mousePosition: tank.mousePos, 
-        movespeed: tank.movespeed 
-      });
-    } else {
-      socket.emit("updateTankData", {   
-        id: tank.playerID,  
-        mousePosition: tank.mousePos, 
-        movespeed: tank.movespeed 
-      });
-    }
+    socket.emit("updateTankData", {   
+      id: tank.playerID, 
+      moveDir: tank.moveDir,
+      mousePosition: tank.mousePos,
+      pos: { x: tank.player.position.x, y: tank.player.position.y },
+      movespeed: tank.movespeed 
+    });
     //console.log("Check 2"); 
     
     for (const otherTank in tankArr) {
