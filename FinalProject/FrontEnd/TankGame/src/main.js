@@ -99,10 +99,10 @@ async function start() {
 
   socket.on("deathState", () => { 
     app.stage.removeChild(tank.player);
-    deathDiv.style.display = 'block'; 
+    deathDiv.style.display = 'flex'; 
     spectateButton.addEventListener("click", () => {
       deathDiv.style.display = 'none';
-      spectateDiv.style.display = 'block';
+      spectateDiv.style.display = 'flex';
     });
     lobbyButton.addEventListener("click", () => {
       window.location.replace('/'); 
