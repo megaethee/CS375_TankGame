@@ -5,6 +5,25 @@ import {
 } from "pixi.js";
 // import { Drawing } from "./drawing.js";
 
+/*
+before surgery, Tank was like
+Tank
+├─ tracks keyboard
+├─ tracks mouse
+├─ computes movement/position
+├─ computes collisions
+├─ computes sprint
+├─ computes rotation
+├─ owns bullets
+└─ renders graphics
+
+Now, I want Tank to be used almost exclusively to render position data given by the server.
+main.js will handle inputs and send them to the server.
+I want to leave the door open for potentially adding interpolation if we end up needing it.
+I also think a constructor could be nice.
+I am ready to kill otherTank.js in cold blood. We had a good run of it, but it's time for it to be taken out back.
+*/
+
 export class Tank {
   mousePos = { x: 0, y: 0 };
   stage = null;
