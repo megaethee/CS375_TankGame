@@ -102,6 +102,10 @@ io.on("connection", (socket) => {
         room.tanks[data.id].rotation = room.calculateRotation(data);   
     });
     room.startGameLoop(io, socket); 
+
+    socket.on("killed", () => {
+        socket.emit("deathState");
+    });
     
     socket.on("disconnecting", (reason) => {
         // const player = games[gameCode].players[socket.id];

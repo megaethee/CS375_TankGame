@@ -24,7 +24,7 @@ export class Tank {
     this.mousePos.y = y;
   }
 
-  initTank(app, window) {
+  initTank(app, window, socket) {
     let drawBullet = false; 
     // Initialize tank
     this.player = new Graphics()
@@ -73,6 +73,9 @@ export class Tank {
         console.log("SprintKey");
         this.sprintCharge = 0;   
       }  
+      if (["e", "E"].includes(keypress.key)) {
+        socket.emit("killed");
+      }
     }); 
     window.addEventListener("keyup", (keypress) => {
       if (

@@ -12,6 +12,12 @@ let tempID = null;
 let tankArr = {};
 let mousePos = { x: 0, y: 0 }
 
+let deathDiv = document.getElementById("deathOverlay");
+let lobbyButton = document.getElementById("lobby");
+let spectateButton = document.getElementById("spectate");
+let spectateDiv = document.getElementById("spectating")
+let toLobbyButton = document.getElementById("toLobby");
+
 async function connect() { 
     // If running in development, the url argument needs to be specified since the server will listen on port 3000.
     // but when express serves everything, we don't need to specify the url.
@@ -65,7 +71,7 @@ async function start() {
   // Tank
   const tank = new Tank();
   tank.playerID = tempID;
-  tank.initTank(app, window, socket); 
+  tank.initTank(app, window, socket, socket); 
   console.log(tank.playerID); 
   // Tell recently connected tank to check back for all tanks in game room and create duplicates of them
   socket.emit("checkOthers", tank.playerID);
@@ -90,6 +96,21 @@ async function start() {
       }
     }
   });  
+
+  socket.on("deathState", () => { 
+    app.stage.removeChild(tank.player);
+    deathDiv.style.display = 'block'; 
+    spectateButton.addEventListener("click", () => {
+      deathDiv.style.display = 'none';
+      spectateDiv.style.display = 'block';
+    });
+    lobbyButton.addEventListener("click", () => {
+      window.location.replace('/'); 
+    });
+    toLobbyButton.addEventListener("click", () => {
+      window.location.replace('/');
+    });
+  });
 
   // Remove duplicate once disconnected 
   socket.on("playerDisconnected", (id) => {
