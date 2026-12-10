@@ -25,9 +25,9 @@ I am ready to kill otherTank.js in cold blood. We had a good run of it, but it's
 */
 
 export class Tank {
-  mousePos = { x: 0, y: 0 };
+  // mousePos = { x: 0, y: 0 };
   stage = null;
-  sprite = undefined;
+  graphic = undefined; // 
   moveDir = { x: 0, y: 0 };
   bullets = []; // list of graphics
   bulletsOffs = []; // list of coordinates 
