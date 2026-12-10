@@ -103,7 +103,7 @@ async function start() {
 
   // Remove duplicate once disconnected 
   socket.on("playerDisconnected", (id) => {
-    //app.stage.removeChild(tankArr[id].player);
+    app.stage.removeChild(tankArr[id].player);
     delete tankArr[id];
     console.log(tankArr);
   });
