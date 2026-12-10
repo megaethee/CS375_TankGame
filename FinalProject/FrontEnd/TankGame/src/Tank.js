@@ -2,8 +2,16 @@ import {
   // Application,
   // Asset,
   Graphics,
+  GraphicsContext,
+  Container,
+  Color
 } from "pixi.js";
 // import { Drawing } from "./drawing.js";
+
+function randomHSLA(){
+    return `hsla(${~~(360 * Math.random())}, 70%,  72%, 0.8)`
+}
+
 
 /*
 before surgery, Tank was like
@@ -24,90 +32,93 @@ I also think a constructor could be nice.
 I am ready to kill otherTank.js in cold blood. We had a good run of it, but it's time for it to be taken out back.
 */
 
+// https://pixijs.com/8.x/guides/components/scene-objects/graphics#graphicscontext
+
 export class Tank {
   // mousePos = { x: 0, y: 0 };
   stage = null;
-  graphic = undefined; // 
-  moveDir = { x: 0, y: 0 };
-  bullets = []; // list of graphics
-  bulletsOffs = []; // list of coordinates 
-  movespeed = 2;
-  sprintCharge = 1000; 
+  graphic = null; // 
+  // moveDir = { x: 0, y: 0 };
+  // bullets = []; // list of graphics
+  // bulletsOffs = []; // list of coordinates 
+  // movespeed = 2;
+  // sprintCharge = 1000; 
   playerSize = 40;
-  bulletSize = 8;
+  // bulletSize = 8;
 
-  playerID = null;   
-
-  setMousePos(x, y) {
-    this.mousePos.x = x;
-    this.mousePos.y = y;
+  playerID = null;
+  
+  constructor(stage) {
+    this.stage = stage;
+    this.graphic = new Container(); // a graphic is a container. I could've made this a blank graphic.
+    this.createGraphic();
+    this.graphic.visible = false;
+    this.stage.addChild(this.graphic);
+    // this.nozzle = new Graphics()
+    // .rect(0, 0, this.playerSize/4, this.playerSize*2)
+    //     .fill("blue");
+    // this.nozzle.position.set(35, 20);
+    // this.nozzle.pivot.set(this.playerSize/2, this.playerSize/2);
+      
   }
 
-  initTank(app, window) {
-    let drawBullet = false; 
-    // Initialize tank
-    this.player = new Graphics()
-      .rect(0, 0, this.playerSize, this.playerSize)
-      .fill("green");
-    this.player.position.set(300, 200);
-    this.player.pivot.set(this.playerSize / 2, this.playerSize / 2);
 
+  createGraphic() {
+    // we actually should add the nozzle to this somehow...
+    this.body = new Graphics()
+                    .rect(0, 0, this.playerSize, this.playerSize)
+                      .fill("green"); // default color, but the goal should be get a color from the server.
     this.nozzle = new Graphics()
-      .rect(0, 0, this.playerSize/4, this.playerSize*2)
-      .fill("blue");
-    this.nozzle.position.set(35, 20);
-    this.nozzle.pivot.set(this.playerSize/2, this.playerSize/2);
-
+                    .rect(0, 0, this.playerSize/4, this.playerSize*2)
+                      .fill("blue");
     this.sprintBar = new Graphics()
-      .rect(0, 0, this.playerSize/4, this.playerSize)
-      .fill("white");
-      this.sprintBar.position.set(30, 20);
-      this.nozzle.pivot.set(this.playerSize/2, this.playerSize/2);
+                      .rect(0, 0, this.playerSize/4, this.playerSize)
+                        .fill("white");
+
+    // scale both of these to player size
+    this.sprintBar.position.set(
+        this.playerSize * 0.75,
+        this.playerSize * 0.5
+    );
+    this.nozzle.position.set(
+        this.playerSize / 2,
+        this.playerSize / 2
+    );
+
+    this.graphic.addChild(this.body);
+    this.graphic.addChild(this.nozzle);
+    this.graphic.addChild(this.sprintBar);
     
-    app.stage.addChild(this.player);
-    this.player.addChild(this.nozzle);
-    this.player.addChild(this.sprintBar);
+    // no position setting till the server tells us what position we're at.
+  }
+
+  // received a server snapshot so the whole tank can now the tank can be placed
+  renderGraphic(tankData) {
+    this.graphic.position.set(
+        tankData.x,
+        tankData.y
+    );
+    this.graphic.rotation = playerData.rotation;
+
+    this.nozzle.rotation = playerData.turretRotation;
+    this.sprintBar.scale.y = sprintCharge / 1000;
+    this.graphic.visible = true;
+}
+
+  /* initTank(app) {
+    // let drawBullet = false; 
+
     //console.log(this.player.position);
  
     // Key events
-    app.stage.eventMode = 'static';
-    app.stage.hitArea = app.screen;
-    app.stage.on('pointermove', (event) => {
-      this.mousePos.x = event.global.x;
-      this.mousePos.y = event.global.y; 
-    }); 
+    // app.stage.eventMode = 'static';
+    // app.stage.hitArea = app.screen;
+    // app.stage.on('pointermove', (event) => {
+    //   this.mousePos.x = event.global.x;
+    //   this.mousePos.y = event.global.y; 
+    // }); 
 
-    window.addEventListener("keydown", (keypress) => {
-      if (["ArrowUp", "w", "W"].includes(keypress.key)) {
-        this.moveDir.y = -1;
-      } else if (["ArrowDown", "s", "S"].includes(keypress.key)) {
-        this.moveDir.y = 1;
-      }
-      if (["ArrowLeft", "a", "A"].includes(keypress.key)) {
-        this.moveDir.x = -1;
-      } else if (["ArrowRight", "d", "D"].includes(keypress.key)) {
-        this.moveDir.x = 1;
-      }
-      if (["Shift"].includes(keypress.key) && this.sprintCharge === 1000) { 
-        console.log("SprintKey");
-        this.sprintCharge = 0;   
-      }  
-    }); 
-    window.addEventListener("keyup", (keypress) => {
-      if (
-        (["ArrowUp", "w", "W"].includes(keypress.key) && this.moveDir.y === -1) ||
-        (["ArrowDown", "s", "S"].includes(keypress.key) && this.moveDir.y === 1)
-      ) {
-        this.moveDir.y = 0;
-      }
-      if (
-        (["ArrowLeft", "a", "A"].includes(keypress.key) && this.moveDir.x === -1) ||
-        (["ArrowRight", "d", "D"].includes(keypress.key) && this.moveDir.x === 1)
-      ) {
-        this.moveDir.x = 0;
-      } 
-    });
-        
+ 
     // Don't need a socket.on in this case, only need the socket.on from other players to send to otherTanks
     //socket.on("tankMoved", (data) => {
 
@@ -151,8 +162,9 @@ export class Tank {
     //    bulletCooldown = false;
     //  }, 400);
     //});
-  } 
+  } */
 
+  /* have a feeling a lot of this stuff will go to the backend.
   update(app, time, walls) {
     // a lot of this function would actually be great to have as server code.
      // if here
@@ -234,5 +246,6 @@ export class Tank {
     //    }
     //  }
     //}
-  }
+  }*/
 }
+
