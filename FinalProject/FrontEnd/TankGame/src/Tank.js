@@ -73,9 +73,9 @@ export class Tank {
         console.log("SprintKey");
         this.sprintCharge = 0;   
       }  
-      if (["e", "E"].includes(keypress.key)) {
-        socket.emit("killed");
-      }
+      //if (["e", "E"].includes(keypress.key)) {
+      //  socket.emit("killed");
+      //}
     }); 
     window.addEventListener("keyup", (keypress) => {
       if (

@@ -103,8 +103,8 @@ io.on("connection", (socket) => {
     });
     room.startGameLoop(io, socket); 
 
-    socket.on("killed", () => {
-        socket.emit("deathState");
+    socket.on("killed", (id) => {
+        io.to(id).emit('deathState');
     });
     
     socket.on("disconnecting", (reason) => {
