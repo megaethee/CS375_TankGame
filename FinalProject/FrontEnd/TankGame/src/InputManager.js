@@ -42,6 +42,7 @@ export class InputManager {
         this.lastMousePos = {
             x: 0, y: 0
         };
+        this.angle = 0;
         this.lastMouseButton = false;
         this.registerInputHandlers();
     }
@@ -71,6 +72,9 @@ export class InputManager {
             this.mouseState.pos.x = event.clientX;
             this.mouseState.pos.y = event.clientY;
         });
+        // window.addEventListener("mousemove", (event) => {
+        //     this.angle = this.calculate
+        // })
     }
     isPressed() {
         return Object.keys(this.keyboardState).filter((keyName) => {
@@ -112,19 +116,14 @@ export class InputManager {
             this.lastMouseButton === false
         )    
     }
+    // leaving this.
+    calculateAngle(mouseX, mouseY, tankX, tankY) {
+         return Math.atan2(
+            mouseY - tankY,
+            mouseX - tankX
+        );
+    }
     getMousePosition() {
         return this.mouseState.pos;
     }
-
-    // server snapshot in full
-    /*{
-        id,
-        pos: {
-            x,
-            y
-        },
-        rotation,
-        turretRotation,
-        sprintCharge
-    }*/ 
 }

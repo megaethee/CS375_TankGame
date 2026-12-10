@@ -85,6 +85,18 @@ async function start() {
 
 
 
+  // server snapshot in full... I think
+    /*{
+        id,
+        pos: {
+            x,
+            y
+        },
+        rotation,
+        turretRotation,
+        sprintCharge,
+        map which has map.walls()
+    }*/ 
   // one time snapshot of current gameState, if there's an ongoing game.
   socket.on("gameState", (data) => { 
     for (const [id, serverTankData] of Object.entries(data.tanks)) {
