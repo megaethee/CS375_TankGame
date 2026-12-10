@@ -135,14 +135,11 @@ module.exports = class GameRoom {
         
        const tank = new Tank(
             socket.id, // id
-            0, // rotation
             // pos
             {
                 x: Math.random() * this.gameMap.width, 
                 y: Math.random() * this.gameMap.height, 
             },
-            // moveSpeed
-            120, // ik this looks like a big increase. 
         );
         this.sockets[socket.id] = socket;
         // console.log("Connected tank object");
