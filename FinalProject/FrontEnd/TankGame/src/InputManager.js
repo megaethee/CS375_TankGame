@@ -97,6 +97,13 @@ export class InputManager {
 
     hasInputChanged() {
         const currentInputVector = this.getDirectionalInputVector();
+        // vector from lastMousePos saved to input manager -> the current one
+        const dx = Math.abs(
+            this.mouseState.pos.x - this.lastMousePos.x
+        );
+        const dy = Math.abs(
+            this.mouseState.pos.y - this.lastMousePos.y
+        );
         return (
             this.lastInputVector.x !== currentInputVector.x ||
             this.lastInputVector.y !== currentInputVector.y ||
