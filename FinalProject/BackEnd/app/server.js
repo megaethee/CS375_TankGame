@@ -68,8 +68,11 @@ function naiveGameLoop(gameCode, data) {
     }, 1000 / 60);
 }
 
+
 io.on("connection", (socket) => {
     // connection event w/ client.
+    // note that socket will always represent on individual client's socket.
+    // we almost never have to include socket in any responses we send to the server actually
     console.log(socket.id, socket.handshake);
     let urlParts = socket.handshake.headers.referer.split("/");
     let gameCode = urlParts[urlParts.length - 1];
@@ -85,21 +88,52 @@ io.on("connection", (socket) => {
     console.log("Games");
     console.log(games); 
 
-    const room = games[gameCode]; 
-
+    const room = games[gameCode];
+   
+    const tank = room.addTank(socket);
+    console.log("Tank count:", Object.keys(room.tanks).length);
+    console.log("Tank IDs:", Object.keys(room.tanks));
+    // tell the new tank about everyone, including the new tank
+    socket.emit("gameState", {
+        tanks: room.tanks
+    });
+    // will broadcast a tankJoined event to anyone in this socket room currently with that tank's data.
+    socket.to(gameCode).emit("tankJoined", tank);
+    /* Don't need these.
+      not only are they redundant,
+      but they're flowing the wrong way... this is the server listening to two events: connectTank and checkOthers.
+      in both of these cases, it's more appropriate actually to be emitting events rather than defining ones we're listening to.
     socket.on("connectTank", () => {
         room.addTank(io, socket); 
     });
     
     socket.on("checkOthers", (id) => {
         room.checkTanks(io, id);
-    });  
+    });
+    */  
  
+    // my biggest problem with this event... is that it's sending positional data and speed data to the server.
+    // the server should be calculating position and speed from input. The only thing I actually want to keep from this is
+    // rotation. But otherwise, I have to comment this out. I'm switching from updateTankData to a new event called
+    // tankMovement probably.
+    // I may have to separate the rotation event to something else.
+    
+    /*
     socket.on("updateTankData", (data) => {  
         room.tanks[data.id].moveSpeed = data.movespeed;
         room.tanks[data.id].projPos = room.calculatePosition(data); 
         room.tanks[data.id].curPos = data.pos;
         room.tanks[data.id].rotation = room.calculateRotation(data);   
+    });*/ 
+
+    //represents a keyboard input being sent over
+    socket.on("tankMovement", (data) => {
+        games[gameCode].tanks[socket.id].direction.x = data.move.x; 
+        games[gameCode].tanks[socket.id].direction.y = data.move.y; 
+        // games[gameCode].tanks[socket.id].curPos = data.pos;
+        //conData = data;
+        //games[gameCode].tanks[data.id].curPos = data.curPos;
+        // io.to(gameCode).emit('tankMoved', games[gameCode].tanks[data.id]);   
     });
     room.startGameLoop(io, socket); 
     
@@ -111,7 +145,7 @@ io.on("connection", (socket) => {
         if(games[gameCode]) {
             games[gameCode].removePlayer(socket);
             socket.to(gameCode).emit(
-                "playerDisconnected",
+                "tankDisconnecting",
                 socket.id
             );
         }
