@@ -1,9 +1,9 @@
 module.exports = class Tank {
-  constructor(id, rotation, projPos, curPos, movespeed) {
-    this.id = id; 
+  constructor(id, moveDir, rotation, projPos, movespeed) {
+    this.id = id;
+    this.moveDir = moveDir; 
     this.rotation = rotation;
-    this.projPos = projPos;
-    this.curPos = curPos;
+    this.projPos = projPos; 
     this.movespeed = movespeed;
   }
 }
