@@ -86,6 +86,7 @@ module.exports = class GameRoom {
             x: tank.pos.x + (speed * deltaTime * tank.direction.x),
             y: tank.pos.y + (speed * deltaTime * tank.direction.y)
         }
+        console.log(projectedPos);
         // resolve wall collisions
         for (let wall of this.gameMap.walls) {
             if (
@@ -119,7 +120,7 @@ module.exports = class GameRoom {
     
 
 
-    startGameLoop(io, socket) { 
+    startGameLoop(io) { 
         if (this.running) return;
         this.running = true;
         this.lastUpdateTime = performance.now() / 1000;
@@ -143,8 +144,9 @@ module.exports = class GameRoom {
         );
         this.sockets[socket.id] = socket;
         // console.log("Connected tank object");
-        console.log(this.tanks[socket.id]);
         this.tanks[socket.id] = tank;
+        console.log(this.tanks[socket.id]);
+
         return tank;
         
         // socket.emit("tankConnected", this.tanks[socket.id]);

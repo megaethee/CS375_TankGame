@@ -45,17 +45,6 @@ app.post("/game", (req, res) => {
     return res.json({ gameCode });
 });
 
-    // better than just having an interval
-//function  frame() {
-//    game.update();
-//    this.render();
-//    requestAnimationFrame(frame); // request the next frame
-//}
-//
-//function render() {
-//    console.log("Not yet implemented");
-//
-//}
 
 function naiveGameLoop(gameCode, data) {    
     // THE NAIVE LOOP: Just fire every 16ms (~60fps) blindly
@@ -85,12 +74,13 @@ io.on("connection", (socket) => {
     console.log(`Connecting client ${socket.id} to game ${gameCode}`);
     // socket.join room being created - https://socket.io/docs/v4/rooms/
     socket.join(gameCode); 
-    console.log("Games");
-    console.log(games); 
+    
 
     const room = games[gameCode];
    
     const tank = room.addTank(socket);
+    console.log("Games");
+    console.log(games); 
     console.log("Tank count:", Object.keys(room.tanks).length);
     console.log("Tank IDs:", Object.keys(room.tanks));
     // tell the new tank about everyone, including the new tank
@@ -99,18 +89,7 @@ io.on("connection", (socket) => {
     });
     // will broadcast a tankJoined event to anyone in this socket room currently with that tank's data.
     socket.to(gameCode).emit("tankJoined", tank);
-    /* Don't need these.
-      not only are they redundant,
-      but they're flowing the wrong way... this is the server listening to two events: connectTank and checkOthers.
-      in both of these cases, it's more appropriate actually to be emitting events rather than defining ones we're listening to.
-    socket.on("connectTank", () => {
-        room.addTank(io, socket); 
-    });
-    
-    socket.on("checkOthers", (id) => {
-        room.checkTanks(io, id);
-    });
-    */  
+
  
     // my biggest problem with this event... is that it's sending currPos data and speed data to the server.
     // and leaving out the direction input data I desperately crave.
@@ -130,18 +109,33 @@ io.on("connection", (socket) => {
 
     //represents a keyboard input being sent over
     // former event name: tankKeyMovement
-    socket.on("tankKeyPress", (data) => {
-        if (data.move) {
-            room.tanks[socket.id].direction.x = data.move.x; 
-            room.tanks[socket.id].direction.y = data.move.y; 
+    socket.on("tankInput", (data) => {
+        const tank = room.tanks[socket.id];
+        // tank doesn't exist yet
+        if(!tank) {
+            return;
         }
+        if (data.move) {
+            tank.direction.x = data.move.x; 
+            tank.direction.y = data.move.y;
+            tank.turretRotation = data.turretRotation;
+        }
+        // if(data.turretRotation !== undefined){
+        //     tank.
+        // }
+        // for now, I'm trying to rely on tankInput for turretRotation.
+        room.tanks[socket.id].turretRotation = data.turretRotation;
+
         
         // games[gameCode].tanks[socket.id].curPos = data.pos;
         //conData = data;
         //games[gameCode].tanks[data.id].curPos = data.curPos;
         // io.to(gameCode).emit('tankMoved', games[gameCode].tanks[data.id]);   
     });
-    room.startGameLoop(io, socket); 
+    socket.on("shootBullet", () => {
+        // make a new bullet.
+    });
+    room.startGameLoop(io); 
     
     socket.on("disconnecting", (reason) => {
         // const player = games[gameCode].players[socket.id];
