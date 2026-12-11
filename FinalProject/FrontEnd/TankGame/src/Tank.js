@@ -13,7 +13,7 @@ export class Tank {
   bullets = []; // list of graphics
   bulletsOffs = []; // list of coordinates 
   movespeed = 2;
-  sprintCharge = 1000; 
+  sprintCharge = 1000;  
   playerSize = 40;
   bulletSize = 8;
 
@@ -145,11 +145,11 @@ export class Tank {
       this.sprintCharge = 1000;
       this.sprintBar.tint = '#ffffff';
     } else if (this.sprintCharge <= 50) {
-      console.log("sprinting"); 
+      console.log("sprinting");  
       this.movespeed += 0.5;
       this.sprintCharge++;
       this.sprintBar.tint = '#808080';
-    } else {
+    } else { 
       this.movespeed = 2; 
       this.sprintCharge++;
     }
