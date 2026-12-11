@@ -82,6 +82,7 @@ async function start() {
   
   // Create duplicate; both when checking back and when connecting 
   socket.on("createOther", (data) => { 
+    console.log(data.isDead);
     if (data.id !== socket.id && tankArr[data.id] === undefined && !data.isDead) {
       console.log("Creating other tank");  
       tankArr[data.id] = new OtherTank();
