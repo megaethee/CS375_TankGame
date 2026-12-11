@@ -14,6 +14,7 @@ const io = new Server(server);
 const path = require('path');
 const GameRoom  = require("./classes/GameRoom.js");
 const { makeid } = require("./shared/utils.js");
+const DrawingBullet = require("./classes/DrawingBullet.js");
 
 let host = "localhost";
 let port = 3000;
@@ -134,6 +135,21 @@ io.on("connection", (socket) => {
     });
     socket.on("shootBullet", () => {
         // make a new bullet.
+        const tank = games[gameCode].tanks[socket.id];
+        if (!tank || tank === undefined) {
+            return;
+        }
+        const bulletX = tank.x + 
+        Math.cos(tank.turretRotation) * 30;
+
+        const bulletY = tank.y + Math.sin(tank.turretRotation) * 30;
+        // games[gameCode].bullet.push(new DrawingBullet(
+        //     socket.id,
+        //     bulletX,
+        //     bulletY,
+        //     tank.turretRotation
+        // ));
+
     });
     room.startGameLoop(io); 
     

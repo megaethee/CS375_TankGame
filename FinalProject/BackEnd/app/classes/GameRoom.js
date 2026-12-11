@@ -63,7 +63,16 @@ module.exports = class GameRoom {
         for (const bullet of this.bullets) {
             // should bullet be destroyed?
             bullet.update(dt);
+        //     if(
+        //         bullet.x < 0 ||
+        //         bullet.x > this.gameMap.width ||
+        //         bullet.y < 0 ||
+        //         bullet.y > this.gameMap.height
+        //     ) {
+        //         bullet.alive = false;
+        //     }
         }
+        // this.bullets = this.bullet.filter((bullet) => bullet.alive);
 
         // todo
         // - handle collisions

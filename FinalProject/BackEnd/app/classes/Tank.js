@@ -19,8 +19,4 @@ module.exports = class Tank {
     this.moveSpeed = 80;
     this.sprintCharge = 1000;
   }
-
-  serializeForUpdate() {
-    return JSON.stringify(this);
-  }
 }
