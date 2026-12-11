@@ -104,8 +104,7 @@ io.on("connection", (socket) => {
     });
     room.startGameLoop(io, socket); 
 
-    socket.on("killed", (id) => {
-        delete room.tanks[id];
+    socket.on("killed", (id) => { 
         io.to(id).emit('deathState');
     });
     
