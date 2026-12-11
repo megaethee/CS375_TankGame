@@ -45,17 +45,6 @@ app.post("/game", (req, res) => {
     return res.json({ gameCode });
 });
 
-    // better than just having an interval
-//function  frame() {
-//    game.update();
-//    this.render();
-//    requestAnimationFrame(frame); // request the next frame
-//}
-//
-//function render() {
-//    console.log("Not yet implemented");
-//
-//}
 
 function naiveGameLoop(gameCode, data) {    
     // THE NAIVE LOOP: Just fire every 16ms (~60fps) blindly
@@ -68,8 +57,11 @@ function naiveGameLoop(gameCode, data) {
     }, 1000 / 60);
 }
 
+
 io.on("connection", (socket) => {
     // connection event w/ client.
+    // note that socket will always represent on individual client's socket.
+    // we almost never have to include socket in any responses we send to the server actually
     console.log(socket.id, socket.handshake);
     let urlParts = socket.handshake.headers.referer.split("/");
     let gameCode = urlParts[urlParts.length - 1];
@@ -82,26 +74,68 @@ io.on("connection", (socket) => {
     console.log(`Connecting client ${socket.id} to game ${gameCode}`);
     // socket.join room being created - https://socket.io/docs/v4/rooms/
     socket.join(gameCode); 
+    
+
+    const room = games[gameCode];
+   
+    const tank = room.addTank(socket);
     console.log("Games");
     console.log(games); 
-
-    const room = games[gameCode]; 
-
-    socket.on("connectTank", () => {
-        room.addTank(io, socket); 
+    console.log("Tank count:", Object.keys(room.tanks).length);
+    console.log("Tank IDs:", Object.keys(room.tanks));
+    // tell the new tank about everyone, including the new tank
+    socket.emit("gameState", {
+        tanks: room.tanks
     });
-    
-    socket.on("checkOthers", (id) => {
-        room.checkTanks(io, id);
-    });  
+    // will broadcast a tankJoined event to anyone in this socket room currently with that tank's data.
+    socket.to(gameCode).emit("tankJoined", tank);
+
  
+    // my biggest problem with this event... is that it's sending currPos data and speed data to the server.
+    // and leaving out the direction input data I desperately crave.
+    // the server should be calculating curPos and speed from input. The only thing I actually want to keep from this is
+    // rotation. But otherwise, I have to comment this out. I'm switching from updateTankData to a new event called
+    // tankMovement probably.
+    // I may have to separate the rotation event to something else.
+    // also instead of calculating projected pos immediately
+    
+    /*
     socket.on("updateTankData", (data) => {  
         room.tanks[data.id].moveSpeed = data.movespeed;
         room.tanks[data.id].projPos = room.calculatePosition(data); 
         room.tanks[data.id].curPos = data.pos;
         room.tanks[data.id].rotation = room.calculateRotation(data);   
+    });*/ 
+
+    //represents a keyboard input being sent over
+    // former event name: tankKeyMovement
+    socket.on("tankInput", (data) => {
+        const tank = room.tanks[socket.id];
+        // tank doesn't exist yet
+        if(!tank) {
+            return;
+        }
+        if (data.move) {
+            tank.direction.x = data.move.x; 
+            tank.direction.y = data.move.y;
+            tank.turretRotation = data.turretRotation;
+        }
+        // if(data.turretRotation !== undefined){
+        //     tank.
+        // }
+        // for now, I'm trying to rely on tankInput for turretRotation.
+        room.tanks[socket.id].turretRotation = data.turretRotation;
+
+        
+        // games[gameCode].tanks[socket.id].curPos = data.pos;
+        //conData = data;
+        //games[gameCode].tanks[data.id].curPos = data.curPos;
+        // io.to(gameCode).emit('tankMoved', games[gameCode].tanks[data.id]);   
     });
-    room.startGameLoop(io, socket); 
+    socket.on("shootBullet", () => {
+        // make a new bullet.
+    });
+    room.startGameLoop(io); 
     
     socket.on("disconnecting", (reason) => {
         // const player = games[gameCode].players[socket.id];
@@ -111,7 +145,7 @@ io.on("connection", (socket) => {
         if(games[gameCode]) {
             games[gameCode].removePlayer(socket);
             socket.to(gameCode).emit(
-                "playerDisconnected",
+                "tankDisconnecting",
                 socket.id
             );
         }
@@ -123,6 +157,10 @@ io.on("connection", (socket) => {
         // socket.rooms.size === 0
         console.log(`${socket.id} has disconnected`);
         console.log(reason);
+        if (Object.keys(room.tanks).length === 0) {
+            room.endGameLoop();
+            delete games[gameCode];
+        }
         console.log(`games now`);
         console.log(games);
     });
