@@ -24,13 +24,15 @@ export class Tank {
     this.mousePos.y = y;
   }
 
-  initTank(app, window, socket) {
+  initTank(app, window, wallSize) {
     let drawBullet = false; 
     // Initialize tank
     this.player = new Graphics()
       .rect(0, 0, this.playerSize, this.playerSize)
       .fill("green");
-    this.player.position.set(300, 200);
+    //this.player.position.set(300, 200);
+    this.player.position.set(wallSize * 2 + Math.random() * (app.screen.width - wallSize * 2), 
+    wallSize * 2 + Math.random() * (app.screen.height - wallSize * 2));
     this.player.pivot.set(this.playerSize / 2, this.playerSize / 2);
 
     this.nozzle = new Graphics()
@@ -47,7 +49,7 @@ export class Tank {
     
     app.stage.addChild(this.player);
     this.player.addChild(this.nozzle);
-    this.player.addChild(this.sprintBar);
+    this.player.addChild(this.sprintBar); 
     //console.log(this.player.position);
  
     // Key events
@@ -69,7 +71,7 @@ export class Tank {
       } else if (["ArrowRight", "d", "D"].includes(keypress.key)) {
         this.moveDir.x = 1;
       }
-      if (["Shift"].includes(keypress.key) && this.sprintCharge === 1000) { 
+      if (["Shift"].includes(keypress.key) && this.sprintCharge === 750) { 
         console.log("SprintKey");
         this.sprintCharge = 0;   
       }  
@@ -140,9 +142,9 @@ export class Tank {
   update(app, time, walls) {
     // a lot of this function would actually be great to have as server code.
      // if here
-    if (this.sprintCharge >= 1000) { 
+    if (this.sprintCharge >= 750) { 
       this.movespeed = 2; 
-      this.sprintCharge = 1000;
+      this.sprintCharge = 750;
       this.sprintBar.tint = '#ffffff';
     } else if (this.sprintCharge <= 50) {
       console.log("sprinting");  
@@ -154,7 +156,7 @@ export class Tank {
       this.sprintCharge++;
     }
 
-    this.sprintBar.scale.y = this.sprintCharge / 1000;
+    this.sprintBar.scale.y = this.sprintCharge / 750;
 
     let speed =
       this.moveDir.x !== 0 && this.moveDir.y !== 0

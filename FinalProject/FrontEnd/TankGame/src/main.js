@@ -44,7 +44,11 @@ async function start() {
   const app = new Application();
 
   // Initialize the application
-  await app.init({ background: "#a2a2f2", resizeTo: window });
+  await app.init({ background: "#a2a2f2", 
+    resizeTo: window, 
+    resolution: window.devicePixelRation || 1,
+    autoDensity: true
+  });
 
   // Append the application canvas to the document body
   const pixiContainer = document.getElementById("pixi-container");
@@ -54,14 +58,14 @@ async function start() {
  
   // Walls
   const wallSize = 20;
-  const topwall = new Graphics().rect(0, 0, 600, wallSize).fill("black");
+  const topwall = new Graphics().rect(0, 0, app.screen.width*2, wallSize).fill("black");
   topwall.position.set(300, wallSize / 2);
-  const leftwall = new Graphics().rect(0, 0, wallSize, 400).fill("black");
+  const leftwall = new Graphics().rect(0, 0, wallSize, app.screen.height*2).fill("black");
   leftwall.position.set(wallSize / 2, 200);
-  const rightwall = new Graphics().rect(0, 0, wallSize, 400).fill("black");
-  rightwall.position.set(600 - wallSize / 2, 200);
-  const bottomwall = new Graphics().rect(0, 0, 600, wallSize).fill("black");
-  bottomwall.position.set(300, 400 - wallSize / 2);
+  const rightwall = new Graphics().rect(0, 0, wallSize, app.screen.height*2).fill("black");
+  rightwall.position.set(app.screen.width - wallSize / 2, 200);
+  const bottomwall = new Graphics().rect(0, 0, app.screen.width*2, wallSize).fill("black");
+  bottomwall.position.set(300, app.screen.height - wallSize / 2);
   walls = [topwall, leftwall, rightwall, bottomwall];
   for (let wall of walls) {
     wall.pivot.set(wall.width / 2, wall.height / 2);
@@ -71,7 +75,7 @@ async function start() {
   // Tank
   const tank = new Tank();
   tank.playerID = tempID;
-  tank.initTank(app, window, socket, socket); 
+  tank.initTank(app, window, wallSize);  
   console.log(tank.playerID); 
   // Tell recently connected tank to check back for all tanks in game room and create duplicates of them
   socket.emit("checkOthers", tank.playerID);
@@ -81,7 +85,9 @@ async function start() {
     if (data.id !== socket.id && tankArr[data.id] === undefined) {
       console.log("Creating other tank");  
       tankArr[data.id] = new OtherTank();
-      tankArr[data.id].initOtherTank(app, data.curPos); 
+      tankArr[data.id].initOtherTank(app, { x: data.curPos.x*app.screen.width-wallSize*2, 
+        y: data.curPos.y*app.screen.height-wallSize*2
+      }); 
     }
     console.log(tankArr);
   }); 
@@ -112,7 +118,8 @@ async function start() {
     //console.log(serverTanks); 
     for (const data in serverTanks) { 
       if (data !== tank.playerID && tankArr[data] !== undefined) {    
-        tankArr[data].projectedPos = serverTanks[data].projPos; 
+        tankArr[data].pos = { x: serverTanks[data].curPos.x*app.screen.width,
+          y: serverTanks[data].curPos.y*app.screen.height }; 
         tankArr[data].rotation = serverTanks[data].rotation;
         tankArr[data].movespeed = serverTanks[data].movespeed;
       }
@@ -145,7 +152,10 @@ async function start() {
       id: tank.playerID, 
       moveDir: tank.moveDir,
       mousePosition: tank.mousePos,
-      pos: { x: tank.player.position.x, y: tank.player.position.y },
+      pos: { x: tank.player.position.x, 
+        y: tank.player.position.y,
+        sW: app.screen.width,
+        sH: app.screen.height }, 
       movespeed: tank.movespeed 
     });
   }, 50);

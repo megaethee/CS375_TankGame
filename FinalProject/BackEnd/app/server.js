@@ -98,7 +98,8 @@ io.on("connection", (socket) => {
     socket.on("updateTankData", (data) => {  
         room.tanks[data.id].moveSpeed = data.movespeed;
         room.tanks[data.id].projPos = room.calculatePosition(data); 
-        room.tanks[data.id].curPos = data.pos;
+        room.tanks[data.id].curPos.x = data.pos.x / data.pos.sW;
+        room.tanks[data.id].curPos.y = data.pos.y / data.pos.sH;
         room.tanks[data.id].rotation = room.calculateRotation(data);   
     });
     room.startGameLoop(io, socket); 

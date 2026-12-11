@@ -71,8 +71,8 @@ module.exports = class GameRoom {
                 : data.movespeed;
         
         let projectedPos = {
-            x: data.pos.x + speed * data.moveDir.x * this.dt,
-            y: data.pos.y + speed * data.moveDir.y * this.dt, 
+            x: (data.pos.x/data.pos.sW) + speed * data.moveDir.x * this.dt,
+            y: (data.pos.y/data.pos.sH) + speed * data.moveDir.y * this.dt, 
         }
         return projectedPos;
     }
