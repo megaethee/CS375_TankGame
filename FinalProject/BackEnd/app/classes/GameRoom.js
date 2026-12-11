@@ -87,29 +87,21 @@ module.exports = class GameRoom {
             y: tank.pos.y + (speed * deltaTime * tank.direction.y)
         }
         console.log(projectedPos);
+        let projectedX = {
+            x: projectedPos.x,
+            y: tank.pos.y
+        };
+        let projectedY = {
+            x: tank.pos.x,
+            y: projectedPos.y
+        }
         // resolve wall collisions
         for (let wall of this.gameMap.walls) {
-            if (
-                Math.abs(tank.pos.y - wall.y) <=
-                tank.size / 2 + wall.height / 2
-            ) {
-                if (
-                    Math.abs(projectedPos.x - wall.x) <=
-                    tank.size / 2 + wall.width / 2
-                ) {
+            if(this.hasWallCollision(projectedX, wall)) {
                 projectedPos.x = tank.pos.x;
-                }
             }
-            if (
-                Math.abs(tank.pos.x - wall.x) <=
-                tank.size / 2 + wall.width / 2
-            ) {
-                if (
-                Math.abs(projectedPos.y - wall.y) <=
-                tank.size / 2 + wall.height / 2
-                ) {
+            if(this.hasWallCollision(projectedY, wall)) {
                 projectedPos.y = tank.pos.y;
-                }
             }
         }
         // now we actually change the player's position
@@ -117,8 +109,23 @@ module.exports = class GameRoom {
         tank.pos.y = projectedPos.y;
         
     }
-    
 
+
+    // maybe having a bunch of rectangles was actually optimal...
+    // 
+    // tankWidth: 40. tankHeight: 40.
+    // width: 10. height: 80
+    hasWallCollision(tankPos, wall) {
+        return (
+            tankPos.x + 40 / 2 > wall.x - wall.width / 2 &&
+            tankPos.x - 40 / 2 < wall.x + wall.width / 2 &&
+            tankPos.y + 40 / 2 > wall.y - wall.height / 2 &&
+            tankPos.y - 40 / 2 < wall.y + wall.height / 2
+        )
+    }
+    // the goat: https://youtu.be/l4HP5E6PXaQ?si=-5QcUBDNz1sGCi76&t=99
+
+   
 
     startGameLoop(io) { 
         if (this.running) return;
@@ -133,14 +140,17 @@ module.exports = class GameRoom {
 
     // Inital tank creation
     addTank(socket) {
+        let pos;
+        do {
+            pos = {
+                x: Math.random() * this.gameMap.width,
+                y: Math.random() * this.gameMap.height
+            }
+        } while(!this.isValidSpawn(pos, 40));
         
        const tank = new Tank(
             socket.id, // id
-            // pos
-            {
-                x: Math.random() * this.gameMap.width, 
-                y: Math.random() * this.gameMap.height, 
-            },
+            pos
         );
         this.sockets[socket.id] = socket;
         // console.log("Connected tank object");
@@ -153,54 +163,28 @@ module.exports = class GameRoom {
         // io.to(this.id).emit("createOther", this.tanks[socket.id]);
     }
 
-    checkTanks(io, id) { 
-        for (const tank in this.tanks) {
-            //console.log("This here is a tank thing: " + tank);
-            if (id !== tank) {
-                io.to(this.id).emit("createOther", this.tanks[tank]);
+    // hi it's 2am and I have to report. I have tried
+    // multiple aabb schemes. and this one, which assumes that x and y are 
+    // in the center, causes a little gap/margin towards the edges.
+    isValidSpawn(pos, size=40) {
+        for (const wall of this.gameMap.walls) {
+            // horizontal and vertical overlaps assessed in the top left corner of both
+            // rectangles.
+            const overlap = (
+                Math.abs(pos.x - wall.x) <= size / 2 + wall.width / 2 &&
+                Math.abs(pos.y - wall.y) <= size / 2 + wall.height / 2
+            );
+            if (overlap) {
+                return false;
+            }
+            // const overlap = this.detectTankWallCollision(pos, wall); 
+            if(overlap) {
+                return false;
             }
         }
-    } 
+        return true;
 
-    // Functions regarding server-side calculations
-    // note this is not accounting for walls.
-    /*
-        I was starting to edit this function to try to use it, then I stopped.
-        the name is misleading... it's not just calculating position, it's also calculating speed too
-        and the speed isn't returned by this function.
-        it's also very much trying to use this.dt but I still feel dt is better off not being a property.
-        My last point of conflict is that these three calculate methods were intended to take a data argument from a client response sent to server
-        But I actually want to get projectedPos inside of GameRoom.update(). I want for any events pertaining to user input to merely write the user
-        input in some way to server. things like projectedPos should only be calculated inside of GameRoom.update/the GameRoom's interval.
-        I may remake this calculatePosition at a different point or something but for now I'm ok with not using it, since it was
-        primarily called in the updateTankData event, which I know for sure I'd like to get rid of.
-        Praise: I am glad this function isn't saving anything to a property, it's just doing the calculation using the constants we've stored to classes/Tank.js
-     */
-    calculatePosition(tank, dt) { 
-        let speed =
-            tank.pos.x !== 0 && tank.direction.y !== 0
-                ? tank.moveSpeed / 1.33
-                : tank.moveSpeed;
-        
-        let projectedPos = {
-            x: tank.pos.x + speed * tank.direction.x * this.dt,
-            y: tank.pos.y + speed * data.moveDir.y * this.dt, 
-        }
-        return projectedPos;
     }
-    // I have the highest chance of keeping this here and using it, but I'm also gonna change
-    // how and when we receive mouse data.
-    calculateRotation(data) {
-        let angle = -Math.atan2(data.mousePosition.x - data.pos.x, data.mousePosition.y - data.pos.y);
-        return angle;
-    }
-
-    // speed isn't defined here so this function is doing nothing rn and would return undefined
-    // if the client isn't providing
-    /* calculateSprint(data) {
-
-        return speed;
-    } */
     handleDirectionInput(socketId, dir) {
         if (this.tanks[socketId]) {
             this.tanks[socketId].direction = dir;

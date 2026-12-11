@@ -12,13 +12,13 @@ module.exports = {
         // top wall
         {
             x: 300,
-            y: 10,
+            y: 0,
             width: 600,
             height: 20
         },
         // left wall
         {
-            x: 10,
+            x: 0,
             y: 200,
             width: 20,
             height: 400,
