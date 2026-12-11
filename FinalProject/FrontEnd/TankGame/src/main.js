@@ -143,8 +143,8 @@ async function start() {
     for (const otherTank in tankArr) {
       if (AABBCollision(tank.player, tankArr[otherTank].player) && tank.movespeed > 2) { 
         console.log("Colliding");
-        socket.emit("killed", otherTank);
         app.stage.removeChild(tankArr[otherTank].player);
+        socket.emit("killed", otherTank); 
       }
     }
 
