@@ -84,8 +84,9 @@ export class OtherTank {
     }
     this.player.position.x += (this.pos.x - this.player.position.x) * time.deltaTime;
     this.player.position.y += (this.pos.y - this.player.position.y) * time.deltaTime;  
-    //console.log(this.rotation - this.player.rotation); 
-    this.player.rotation += (this.rotation - this.player.rotation) * time.deltaTime;
+    //console.log(this.rotation);
+    let diff = (((this.rotation - this.player.rotation + Math.PI) % (2*Math.PI) + (2*Math.PI)) % (2*Math.PI))- Math.PI; 
+    this.player.rotation += diff * time.deltaTime;
     //console.log(this.player.position.x + ", " + this.player.position.y);
   }
 }
