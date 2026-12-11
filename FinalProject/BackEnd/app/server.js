@@ -106,6 +106,7 @@ io.on("connection", (socket) => {
 
     socket.on("killed", (id) => {
         room.tanks[id].isDead = true;
+        console.log(room.tanks[id].isDead);
         io.to(id).emit('deathState'); 
     });
     
